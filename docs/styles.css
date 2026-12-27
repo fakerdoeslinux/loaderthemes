@@ -170,6 +170,25 @@ body {
   color: var(--text-primary);
 }
 
+.github-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-primary) !important;
+  transition: all 0.2s ease;
+}
+
+.github-nav-link:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue) !important;
+  transform: translateY(-1px);
+}
+
 .theme-toggle {
   display: inline-flex;
   align-items: center;
