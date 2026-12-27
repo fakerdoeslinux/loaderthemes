@@ -9,10 +9,7 @@
 
 <br />
 
-<div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;">
-  <img src="docs/assets/google-deepmind-wordmark.svg" alt="Google DeepMind" height="24" />
-  <img src="docs/assets/openbot-logo-lilac-dark.svg" alt="OpenBot" height="26" />
-</div>
+<img src="docs/assets/credits-logos.svg" alt="Google DeepMind | OpenBot" height="56" />
 
 </div>
 

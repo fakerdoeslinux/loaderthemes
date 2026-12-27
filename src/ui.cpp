@@ -780,8 +780,12 @@ void ThemeirUI::renderCreditsView(bool isModal) {
         SDL_Rect dm{ cx + 70, cy + 136, 210, 29 };
         SDL_RenderCopy(m_renderer, m_deepmindTex, nullptr, &dm);
     }
+    if (m_deepmindTex && m_openbotTex) {
+        // Vertical divider separating the two partner logos.
+        fillRectRGBA(m_renderer, cx + 293, cy + 136, 2, 34, 138, 146, 160, 140);
+    }
     if (m_openbotTex) {
-        SDL_Rect ob{ cx + 300, cy + 134, 190, 36 };
+        SDL_Rect ob{ cx + 310, cy + 134, 190, 36 };
         SDL_RenderCopy(m_renderer, m_openbotTex, nullptr, &ob);
     }
     if (!m_deepmindTex && !m_openbotTex) {
