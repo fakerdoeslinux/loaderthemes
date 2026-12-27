@@ -30,7 +30,7 @@
   --surface-bg: #f8f9fa;
   --glow-1-color: rgba(66, 133, 244, 0.06);
   --glow-2-color: rgba(52, 168, 83, 0.04);
-  --font-sans: 'Inter', 'Google Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  --font-sans: 'Iosevka Nerd Font', 'Iosevka Nerd Font Mono', 'Iosevka NF', 'Iosevka', monospace;
 }
 
 [data-theme="dark"] {
