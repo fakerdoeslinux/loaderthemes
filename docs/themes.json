@@ -1,0 +1,114 @@
+[
+  {
+    "title": "Dark Clarity v2",
+    "author": "Grhum909",
+    "version": "3",
+    "themFile": "E darkclarityv2.them",
+    "folder": "Dark Clarity v2",
+    "preview": "assets/previews/Dark_Clarity_v2.png"
+  },
+  {
+    "title": "Material Light",
+    "author": "Larsenv",
+    "version": "1",
+    "themFile": "MaterialLight.them",
+    "folder": "MaterialLight",
+    "preview": "assets/previews/MaterialLight.png"
+  },
+  {
+    "title": "Neon",
+    "author": "Name",
+    "version": "1",
+    "themFile": "Neon.them",
+    "folder": "Neon",
+    "preview": "assets/previews/Neon.png"
+  },
+  {
+    "title": "Material Dark",
+    "author": "Larsenv",
+    "version": "1",
+    "themFile": "S MaterialDark.them",
+    "folder": "MaterialDark",
+    "preview": "assets/previews/MaterialDark.png"
+  },
+  {
+    "title": "Wiiverse",
+    "author": "Miguel Angel",
+    "version": "1",
+    "themFile": "Wiiverse.them",
+    "folder": "Wiiverse",
+    "preview": "assets/previews/Wiiverse.png"
+  },
+  {
+    "title": "DarkGXRed",
+    "author": "Nom",
+    "version": "1",
+    "themFile": "ZZ Z Z DarkGXRed.them",
+    "folder": "DarkGXRed",
+    "preview": "assets/previews/DarkGXRed.png"
+  },
+  {
+    "title": "Quartz",
+    "author": "Javrz91",
+    "version": "4",
+    "themFile": "ZZZZZZZQuartz.them",
+    "folder": "Quartz",
+    "preview": "assets/previews/Quartz.png"
+  },
+  {
+    "title": "default",
+    "author": "SpiffyWii",
+    "version": "1",
+    "themFile": "default.them",
+    "folder": "default",
+    "preview": "assets/previews/default.png"
+  },
+  {
+    "title": "Gamecube",
+    "author": "George",
+    "version": "1.0",
+    "themFile": "gamecube.them",
+    "folder": "gamecube",
+    "preview": "assets/previews/gamecube.png"
+  },
+  {
+    "title": "n_switch",
+    "author": "CHS",
+    "version": "1",
+    "themFile": "n_switch.them",
+    "folder": "n_switch",
+    "preview": "assets/previews/n_switch.png"
+  },
+  {
+    "title": "PS4",
+    "author": "[TM] Umbra",
+    "version": "1",
+    "themFile": "ps4.them",
+    "folder": "PS4",
+    "preview": "assets/previews/PS4.png"
+  },
+  {
+    "title": "Wii Bleu",
+    "author": "Grhum909",
+    "version": "1",
+    "themFile": "wiibleu.them",
+    "folder": "Wii Bleu",
+    "preview": "assets/previews/Wii_Bleu.png"
+  },
+  {
+    "title": "n_switch_smash02",
+    "author": "CHS",
+    "version": "1",
+    "themFile": "yxz n_switch_c002.them",
+    "folder": "n_switch_smash02",
+    "preview": "assets/previews/n_switch_smash02.png"
+  },
+  {
+    "title": "n_switch_splatoon01",
+    "author": "CHS",
+    "version": "1",
+    "themFile": "zyxwv n_switch_c003.them",
+    "folder": "n_switch_splatoon01",
+    "preview": "assets/previews/n_switch_splatoon01.png"
+  }
+]

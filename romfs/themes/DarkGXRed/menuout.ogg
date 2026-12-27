@@ -1,0 +1,1069 @@
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+ <link rel="icon" type="image/vnd.microsoft.icon" href="http://www.gstatic.com/codesite/ph/images/phosting.ico">
+ 
+ 
+ <script type="text/javascript">
+ 
+ 
+ 
+ 
+ var codesite_token = null;
+ 
+ 
+ var CS_env = {"token":null,"assetHostPath":"http://www.gstatic.com/codesite/ph","domainName":null,"assetVersionPath":"http://www.gstatic.com/codesite/ph/18339216115563546213","projectName":"usbloader-gui","projectHomeUrl":"/p/usbloader-gui","absoluteBaseUrl":"http://code.google.com","relativeBaseUrl":"","urlPrefix":"p","loggedInUserEmail":null};
+ </script>
+ 
+ 
+ <title>menuout.ogg - 
+ usbloader-gui -
+ 
+ 
+ USB Loader GX: GUI for Waninkoko´s USB Loader (based on libwiigui) - Google Project Hosting
+ </title>
+ <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" >
+ <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" >
+ 
+ <meta name="ROBOTS" content="NOARCHIVE">
+ 
+ <link type="text/css" rel="stylesheet" href="http://www.gstatic.com/codesite/ph/18339216115563546213/css/ph_core.css">
+ 
+ <link type="text/css" rel="stylesheet" href="http://www.gstatic.com/codesite/ph/18339216115563546213/css/ph_detail.css" >
+ 
+ 
+ <link type="text/css" rel="stylesheet" href="http://www.gstatic.com/codesite/ph/18339216115563546213/css/d_sb.css" >
+ 
+ 
+ 
+<!--[if IE]>
+ <link type="text/css" rel="stylesheet" href="http://www.gstatic.com/codesite/ph/18339216115563546213/css/d_ie.css" >
+<![endif]-->
+ <style type="text/css">
+ .menuIcon.off { background: no-repeat url(http://www.gstatic.com/codesite/ph/images/dropdown_sprite.gif) 0 -42px }
+ .menuIcon.on { background: no-repeat url(http://www.gstatic.com/codesite/ph/images/dropdown_sprite.gif) 0 -28px }
+ .menuIcon.down { background: no-repeat url(http://www.gstatic.com/codesite/ph/images/dropdown_sprite.gif) 0 0; }
+ 
+ 
+ 
+  tr.inline_comment {
+ background: #fff;
+ vertical-align: top;
+ }
+ div.draft, div.published {
+ padding: .3em;
+ border: 1px solid #999; 
+ margin-bottom: .1em;
+ font-family: arial, sans-serif;
+ max-width: 60em;
+ }
+ div.draft {
+ background: #ffa;
+ } 
+ div.published {
+ background: #e5ecf9;
+ }
+ div.published .body, div.draft .body {
+ padding: .5em .1em .1em .1em;
+ max-width: 60em;
+ white-space: pre-wrap;
+ white-space: -moz-pre-wrap;
+ white-space: -pre-wrap;
+ white-space: -o-pre-wrap;
+ word-wrap: break-word;
+ font-size: 1em;
+ }
+ div.draft .actions {
+ margin-left: 1em;
+ font-size: 90%;
+ }
+ div.draft form {
+ padding: .5em .5em .5em 0;
+ }
+ div.draft textarea, div.published textarea {
+ width: 95%;
+ height: 10em;
+ font-family: arial, sans-serif;
+ margin-bottom: .5em;
+ }
+
+ 
+ .nocursor, .nocursor td, .cursor_hidden, .cursor_hidden td {
+ background-color: white;
+ height: 2px;
+ }
+ .cursor, .cursor td {
+ background-color: darkblue;
+ height: 2px;
+ display: '';
+ }
+ 
+ 
+.list {
+ border: 1px solid white;
+ border-bottom: 0;
+}
+
+ </style>
+</head>
+<body class="t4">
+ <script type="text/javascript">
+ var _gaq = _gaq || [];
+ _gaq.push(
+ ['siteTracker._setAccount', 'UA-18071-1'],
+ ['siteTracker._trackPageview']);
+ 
+ (function() {
+ var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+ ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+ (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(ga);
+ })();
+ </script>
+<div class="headbg">
+ <div id="gaia">
+ 
+
+ <span>
+ 
+ <a href="#" id="projects-dropdown" onclick="return false;"><u>My favorites</u> <small>&#9660;</small></a>
+ | <a href="https://www.google.com/accounts/ServiceLogin?service=code&amp;ltmpl=phosting&amp;continue=http%3A%2F%2Fcode.google.com%2Fp%2Fusbloader-gui%2Fsource%2Fbrowse%2Ftrunk%2Fdata%2Fsounds%2Fmenuout.ogg&amp;followup=http%3A%2F%2Fcode.google.com%2Fp%2Fusbloader-gui%2Fsource%2Fbrowse%2Ftrunk%2Fdata%2Fsounds%2Fmenuout.ogg" onclick="_CS_click('/gb/ph/signin');"><u>Sign in</u></a>
+ 
+ </span>
+
+ </div>
+ <div class="gbh" style="left: 0pt;"></div>
+ <div class="gbh" style="right: 0pt;"></div>
+ 
+ 
+ <div style="height: 1px"></div>
+<!--[if lte IE 7]>
+<div style="text-align:center;">
+Your version of Internet Explorer is not supported. Try a browser that
+contributes to open source, such as <a href="http://www.firefox.com">Firefox</a>,
+<a href="http://www.google.com/chrome">Google Chrome</a>, or
+<a href="http://code.google.com/chrome/chromeframe/">Google Chrome Frame</a>.
+</div>
+<![endif]-->
+
+
+
+
+ <table style="padding:0px; margin: 0px 0px 10px 0px; width:100%" cellpadding="0" cellspacing="0">
+ <tr style="height: 58px;">
+ 
+ <td id="plogo">
+ <a href="/p/usbloader-gui/">
+ 
+ 
+ <img src="/p/usbloader-gui/logo?cct=1298057563" alt="Logo">
+ 
+ </a>
+ </td>
+ 
+ <td style="padding-left: 0.5em">
+ 
+ <div id="pname">
+ <a href="/p/usbloader-gui/">usbloader-gui</a>
+ </div>
+ 
+ <div id="psum">
+ <a id="project_summary_link" href="/p/usbloader-gui/" >USB Loader GX: GUI for Waninkoko´s USB Loader (based on libwiigui)</a>
+ 
+ </div>
+ 
+ 
+ </td>
+ <td style="white-space:nowrap;text-align:right; vertical-align:bottom;">
+ 
+ <form action="/hosting/search">
+ <input size="30" name="q" value="" type="text">
+ <input type="submit" name="projectsearch" value="Search projects" >
+ </form>
+ 
+ </tr>
+ </table>
+
+</div>
+
+ 
+<div id="mt" class="gtb"> 
+ <a href="/p/usbloader-gui/" class="tab ">Project&nbsp;Home</a>
+ 
+ 
+ 
+ 
+ <a href="/p/usbloader-gui/downloads/list" class="tab ">Downloads</a>
+ 
+ 
+ 
+ 
+ 
+ <a href="/p/usbloader-gui/w/list" class="tab ">Wiki</a>
+ 
+ 
+ 
+ 
+ 
+ <a href="/p/usbloader-gui/issues/list"
+ class="tab ">Issues</a>
+ 
+ 
+ 
+ 
+ 
+ <a href="/p/usbloader-gui/source/checkout"
+ class="tab active">Source</a>
+ 
+ 
+ 
+ 
+ 
+ <div class=gtbc></div>
+</div>
+<table cellspacing="0" cellpadding="0" width="100%" align="center" border="0" class="st">
+ <tr>
+ 
+ 
+ 
+ 
+ 
+ 
+ <td class="subt">
+ <div class="st2">
+ <div class="isf">
+ 
+ 
+ 
+ <span class="inst1"><a href="/p/usbloader-gui/source/checkout">Checkout</a></span> &nbsp;
+ <span class="inst2"><a href="/p/usbloader-gui/source/browse/">Browse</a></span> &nbsp;
+ <span class="inst3"><a href="/p/usbloader-gui/source/list">Changes</a></span> &nbsp;
+ 
+ <form action="http://www.google.com/codesearch" method="get" style="display:inline"
+ onsubmit="document.getElementById('codesearchq').value = document.getElementById('origq').value + ' package:http://usbloader-gui\\.googlecode\\.com'">
+ <input type="hidden" name="q" id="codesearchq" value="">
+ <input type="text" maxlength="2048" size="38" id="origq" name="origq" value="" title="Google Code Search" style="font-size:92%">&nbsp;<input type="submit" value="Search Trunk" name="btnG" style="font-size:92%">
+ 
+ 
+ 
+ </form>
+ </div>
+</div>
+
+ </td>
+ 
+ 
+ 
+ <td align="right" valign="top" class="bevel-right"></td>
+ </tr>
+</table>
+
+
+<script type="text/javascript">
+ var cancelBubble = false;
+ function _go(url) { document.location = url; }
+</script>
+<div id="maincol"
+ 
+>
+
+ 
+<!-- IE -->
+
+
+
+
+<div class="expand">
+<div id="colcontrol">
+<style type="text/css">
+ #file_flipper { white-space: nowrap; padding-right: 2em; }
+ #file_flipper.hidden { display: none; }
+ #file_flipper .pagelink { color: #0000CC; text-decoration: underline; }
+ #file_flipper #visiblefiles { padding-left: 0.5em; padding-right: 0.5em; }
+</style>
+<table id="nav_and_rev" class="list"
+ cellpadding="0" cellspacing="0" width="100%">
+ <tr>
+ 
+ <td nowrap="nowrap" class="src_crumbs src_nav" width="33%">
+ <strong class="src_nav">Source path:&nbsp;</strong>
+ <span id="crumb_root">
+ 
+ <a href="/p/usbloader-gui/source/browse/">svn</a>/&nbsp;</span>
+ <span id="crumb_links" class="ifClosed"><a href="/p/usbloader-gui/source/browse/trunk/">trunk</a><span class="sp">/&nbsp;</span><a href="/p/usbloader-gui/source/browse/trunk/data/">data</a><span class="sp">/&nbsp;</span><a href="/p/usbloader-gui/source/browse/trunk/data/sounds/">sounds</a><span class="sp">/&nbsp;</span>menuout.ogg</span>
+ 
+ 
+
+ </td>
+ 
+ 
+ <td nowrap="nowrap" width="33%" align="right">
+ <table cellpadding="0" cellspacing="0" style="font-size: 100%"><tr>
+ 
+ 
+ <td class="flipper"><b>r1100</b></td>
+ 
+ </tr></table>
+ </td> 
+ </tr>
+</table>
+
+<div class="fc">
+ 
+ 
+ <p><em>
+ 
+ This file is not plain text (only UTF-8 and Latin-1
+ text encodings are currently supported).
+ 
+ </em></p>
+ 
+ 
+ <div id="log">
+ <div style="text-align:right">
+ <a class="ifCollapse" href="#" onclick="_toggleMeta('', 'p', 'usbloader-gui', this)">Show details</a>
+ <a class="ifExpand" href="#" onclick="_toggleMeta('', 'p', 'usbloader-gui', this)">Hide details</a>
+ </div>
+ <div class="ifExpand">
+ 
+ <div class="pmeta_bubble_bg" style="border:1px solid white">
+ <div class="round4"></div>
+ <div class="round2"></div>
+ <div class="round1"></div>
+ <div class="box-inner">
+ <div id="changelog">
+ <p>Change log</p>
+ <div>
+ <a href="/p/usbloader-gui/source/detail?spec=svn1100&amp;r=1089">r1089</a>
+ by dimok...@hotmail.de
+ on Jun 14, 2011
+ &nbsp; <a href="/p/usbloader-gui/source/diff?spec=svn1100&r=1089&amp;format=side&amp;path=/trunk/data/sounds/menuout.ogg&amp;old_path=/trunk/data/sounds/menuout.ogg&amp;old=">Diff</a>
+ </div>
+ <pre>*Created an automatic resource list
+generation script which is executed when
+files are added/removed
+*Created an own class for the homebrew
+prompt
+*Created scrollbar class which is now used
+on every browser
+*Created a checkbox browser list class
+*Changed the category prompts to the new
+list mode
+*Improved B-Button scrolling
+*Fixed horizontal text scrolling
+...</pre>
+ </div>
+ 
+ 
+ 
+ 
+ 
+ 
+ <script type="text/javascript">
+ var detail_url = '/p/usbloader-gui/source/detail?r=1089&spec=svn1100';
+ var publish_url = '/p/usbloader-gui/source/detail?r=1089&spec=svn1100#publish';
+ // describe the paths of this revision in javascript.
+ var changed_paths = [];
+ var changed_urls = [];
+ 
+ changed_paths.push('/trunk/HBC/META.XML');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/HBC/META.XML?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/czech.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/czech.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/danish.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/danish.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/dutch.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/dutch.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/english.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/english.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/finnish.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/finnish.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/french.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/french.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/german.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/german.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/hungarian.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/hungarian.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/italian.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/italian.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/japanese.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/japanese.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/korean.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/korean.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/norwegian.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/norwegian.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/polish.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/polish.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/portuguese_br.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/portuguese_br.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/portuguese_pt.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/portuguese_pt.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/russian.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/russian.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/schinese.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/schinese.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/spanish.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/spanish.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/swedish.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/swedish.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/tchinese.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/tchinese.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/thai.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/thai.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Languages/turkish.lang');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Languages/turkish.lang?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Makefile');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Makefile?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/Themes/Default.them');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/Themes/Default.them?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/certs.dat');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/certs.dat?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/fonts');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/fonts?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/fonts/clock.ttf');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/fonts/clock.ttf?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/fonts/font.ttf');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/fonts/font.ttf?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/haxx.certs');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/haxx.certs?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/abcIcon.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/abcIcon.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/add.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/add.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/addressbar_textbox.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/addressbar_textbox.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/arrangeCarousel.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/arrangeCarousel.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/arrangeCarousel_gray.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/arrangeCarousel_gray.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/arrangeGrid.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/arrangeGrid.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/arrangeGrid_gray.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/arrangeGrid_gray.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/arrangeList.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/arrangeList.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/arrangeList_gray.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/arrangeList_gray.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/background.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/background.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/balanceboard.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/balanceboard.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/balanceboardR.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/balanceboardR.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/battery.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/battery.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/battery_bar.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/battery_bar.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/battery_bar_red.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/battery_bar_red.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/battery_bar_white.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/battery_bar_white.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/battery_red.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/battery_red.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/battery_white.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/battery_white.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ changed_paths.push('/trunk/data/images/bg_browser.png');
+ changed_urls.push('/p/usbloader-gui/source/browse/trunk/data/images/bg_browser.png?r\x3d1089\x26spec\x3dsvn1100');
+ 
+ 
+ function getCurrentPageIndex() {
+ for (var i = 0; i < changed_paths.length; i++) {
+ if (selected_path == changed_paths[i]) {
+ return i;
+ }
+ }
+ }
+ function getNextPage() {
+ var i = getCurrentPageIndex();
+ if (i < changed_paths.length - 1) {
+ return changed_urls[i + 1];
+ }
+ return null;
+ }
+ function getPreviousPage() {
+ var i = getCurrentPageIndex();
+ if (i > 0) {
+ return changed_urls[i - 1];
+ }
+ return null;
+ }
+ function gotoNextPage() {
+ var page = getNextPage();
+ if (!page) {
+ page = detail_url;
+ }
+ window.location = page;
+ }
+ function gotoPreviousPage() {
+ var page = getPreviousPage();
+ if (!page) {
+ page = detail_url;
+ }
+ window.location = page;
+ }
+ function gotoDetailPage() {
+ window.location = detail_url;
+ }
+ function gotoPublishPage() {
+ window.location = publish_url;
+ }
+</script>
+
+ 
+ <style type="text/css">
+ #review_nav {
+ border-top: 3px solid white;
+ padding-top: 6px;
+ margin-top: 1em;
+ }
+ #review_nav td {
+ vertical-align: middle;
+ }
+ #review_nav select {
+ margin: .5em 0;
+ }
+ </style>
+ <div id="review_nav">
+ <table><tr><td>Go to:&nbsp;</td><td>
+ <select name="files_in_rev" onchange="window.location=this.value">
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/HBC/META.XML?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/HBC/META.XML</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/czech.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/czech.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/danish.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/danish.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/dutch.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/dutch.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/english.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/english.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/finnish.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/finnish.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/french.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/french.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/german.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/german.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/hungarian.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/hungarian.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/italian.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/italian.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/japanese.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/japanese.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/korean.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/korean.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/norwegian.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/norwegian.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/polish.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/polish.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/portuguese_br.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/portuguese_br.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/portuguese_pt.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/portuguese_pt.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/russian.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/russian.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/schinese.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/schinese.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/spanish.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/spanish.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/swedish.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/swedish.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/tchinese.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/tchinese.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/thai.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/thai.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Languages/turkish.lang?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Languages/turkish.lang</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Makefile?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Makefile</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/Themes/Default.them?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/Themes/Default.them</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/certs.dat?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/certs.dat</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/fonts?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/fonts</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/fonts/clock.ttf?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/fonts/clock.ttf</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/fonts/font.ttf?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/fonts/font.ttf</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/haxx.certs?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/haxx.certs</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/images</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/abcIcon.png?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/images/abcIcon.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/add.png?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/images/add.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/addressbar_textbox.png?r=1089&amp;spec=svn1100"
+ 
+ >...ta/images/addressbar_textbox.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/arrangeCarousel.png?r=1089&amp;spec=svn1100"
+ 
+ >.../data/images/arrangeCarousel.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/arrangeCarousel_gray.png?r=1089&amp;spec=svn1100"
+ 
+ >.../images/arrangeCarousel_gray.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/arrangeGrid.png?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/images/arrangeGrid.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/arrangeGrid_gray.png?r=1089&amp;spec=svn1100"
+ 
+ >...data/images/arrangeGrid_gray.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/arrangeList.png?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/images/arrangeList.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/arrangeList_gray.png?r=1089&amp;spec=svn1100"
+ 
+ >...data/images/arrangeList_gray.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/background.png?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/images/background.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/balanceboard.png?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/images/balanceboard.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/balanceboardR.png?r=1089&amp;spec=svn1100"
+ 
+ >...nk/data/images/balanceboardR.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/battery.png?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/images/battery.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/battery_bar.png?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/images/battery_bar.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/battery_bar_red.png?r=1089&amp;spec=svn1100"
+ 
+ >.../data/images/battery_bar_red.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/battery_bar_white.png?r=1089&amp;spec=svn1100"
+ 
+ >...ata/images/battery_bar_white.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/battery_red.png?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/images/battery_red.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/battery_white.png?r=1089&amp;spec=svn1100"
+ 
+ >...nk/data/images/battery_white.png</option>
+ 
+ <option value="/p/usbloader-gui/source/browse/trunk/data/images/bg_browser.png?r=1089&amp;spec=svn1100"
+ 
+ >/trunk/data/images/bg_browser.png</option>
+ 
+ </select>
+ </td></tr></table>
+ 
+ 
+ 
+
+
+
+ <div style="white-space:nowrap">
+ Project members,
+ <a href="https://www.google.com/accounts/ServiceLogin?service=code&amp;ltmpl=phosting&amp;continue=http%3A%2F%2Fcode.google.com%2Fp%2Fusbloader-gui%2Fsource%2Fbrowse%2Ftrunk%2Fdata%2Fsounds%2Fmenuout.ogg&amp;followup=http%3A%2F%2Fcode.google.com%2Fp%2Fusbloader-gui%2Fsource%2Fbrowse%2Ftrunk%2Fdata%2Fsounds%2Fmenuout.ogg"
+ >sign in</a> to write a code review</div>
+
+
+ 
+ </div>
+ 
+ 
+ </div>
+ <div class="round1"></div>
+ <div class="round2"></div>
+ <div class="round4"></div>
+ </div>
+ <div class="pmeta_bubble_bg" style="border:1px solid white">
+ <div class="round4"></div>
+ <div class="round2"></div>
+ <div class="round1"></div>
+ <div class="box-inner">
+ <div id="older_bubble">
+ <p>Older revisions</p>
+ 
+ <a href="/p/usbloader-gui/source/list?path=/trunk/data/sounds/menuout.ogg&start=1089">All revisions of this file</a>
+ </div>
+ </div>
+ <div class="round1"></div>
+ <div class="round2"></div>
+ <div class="round4"></div>
+ </div>
+ <div class="pmeta_bubble_bg" style="border:1px solid white">
+ <div class="round4"></div>
+ <div class="round2"></div>
+ <div class="round1"></div>
+ <div class="box-inner">
+ <div id="fileinfo_bubble">
+ <p>File info</p>
+ 
+ <div>Size: 21077 bytes</div>
+ 
+ <div><a href="//usbloader-gui.googlecode.com/svn/trunk/data/sounds/menuout.ogg">View raw file</a></div>
+ </div>
+ 
+ <div id="props">
+ <p>File properties</p>
+ <dl>
+ 
+ <dt>svn:mime-type</dt>
+ <dd>application/octet-stream</dd>
+ 
+ </dl>
+ </div>
+ 
+ </div>
+ <div class="round1"></div>
+ <div class="round2"></div>
+ <div class="round4"></div>
+ </div>
+ </div>
+ </div>
+
+
+</div>
+
+</div>
+</div>
+
+
+<script src="http://www.gstatic.com/codesite/ph/18339216115563546213/js/source_file_scripts.js"></script>
+
+ <script type="text/javascript" src="https://kibbles.googlecode.com/files/kibbles-1.3.3.comp.js"></script>
+ <script type="text/javascript">
+ var lastStop = null;
+ var initialized = false;
+ 
+ function updateCursor(next, prev) {
+ if (prev && prev.element) {
+ prev.element.className = 'cursor_stop cursor_hidden';
+ }
+ if (next && next.element) {
+ next.element.className = 'cursor_stop cursor';
+ lastStop = next.index;
+ }
+ }
+ 
+ function pubRevealed(data) {
+ updateCursorForCell(data.cellId, 'cursor_stop cursor_hidden');
+ if (initialized) {
+ reloadCursors();
+ }
+ }
+ 
+ function draftRevealed(data) {
+ updateCursorForCell(data.cellId, 'cursor_stop cursor_hidden');
+ if (initialized) {
+ reloadCursors();
+ }
+ }
+ 
+ function draftDestroyed(data) {
+ updateCursorForCell(data.cellId, 'nocursor');
+ if (initialized) {
+ reloadCursors();
+ }
+ }
+ function reloadCursors() {
+ kibbles.skipper.reset();
+ loadCursors();
+ if (lastStop != null) {
+ kibbles.skipper.setCurrentStop(lastStop);
+ }
+ }
+ // possibly the simplest way to insert any newly added comments
+ // is to update the class of the corresponding cursor row,
+ // then refresh the entire list of rows.
+ function updateCursorForCell(cellId, className) {
+ var cell = document.getElementById(cellId);
+ // we have to go two rows back to find the cursor location
+ var row = getPreviousElement(cell.parentNode);
+ row.className = className;
+ }
+ // returns the previous element, ignores text nodes.
+ function getPreviousElement(e) {
+ var element = e.previousSibling;
+ if (element.nodeType == 3) {
+ element = element.previousSibling;
+ }
+ if (element && element.tagName) {
+ return element;
+ }
+ }
+ function loadCursors() {
+ // register our elements with skipper
+ var elements = CR_getElements('*', 'cursor_stop');
+ var len = elements.length;
+ for (var i = 0; i < len; i++) {
+ var element = elements[i]; 
+ element.className = 'cursor_stop cursor_hidden';
+ kibbles.skipper.append(element);
+ }
+ }
+ function toggleComments() {
+ CR_toggleCommentDisplay();
+ reloadCursors();
+ }
+ function keysOnLoadHandler() {
+ // setup skipper
+ kibbles.skipper.addStopListener(
+ kibbles.skipper.LISTENER_TYPE.PRE, updateCursor);
+ // Set the 'offset' option to return the middle of the client area
+ // an option can be a static value, or a callback
+ kibbles.skipper.setOption('padding_top', 50);
+ // Set the 'offset' option to return the middle of the client area
+ // an option can be a static value, or a callback
+ kibbles.skipper.setOption('padding_bottom', 100);
+ // Register our keys
+ kibbles.skipper.addFwdKey("n");
+ kibbles.skipper.addRevKey("p");
+ kibbles.keys.addKeyPressListener(
+ 'u', function() { window.location = detail_url; });
+ kibbles.keys.addKeyPressListener(
+ 'r', function() { window.location = detail_url + '#publish'; });
+ 
+ kibbles.keys.addKeyPressListener('j', gotoNextPage);
+ kibbles.keys.addKeyPressListener('k', gotoPreviousPage);
+ 
+ 
+ }
+ </script>
+<script src="http://www.gstatic.com/codesite/ph/18339216115563546213/js/code_review_scripts.js"></script>
+<script type="text/javascript">
+ function showPublishInstructions() {
+ var element = document.getElementById('review_instr');
+ if (element) {
+ element.className = 'opened';
+ }
+ }
+ var codereviews;
+ function revsOnLoadHandler() {
+ // register our source container with the commenting code
+ var paths = {'svn1100': '/trunk/data/sounds/menuout.ogg'}
+ codereviews = CR_controller.setup(
+ {"token":null,"assetHostPath":"http://www.gstatic.com/codesite/ph","domainName":null,"assetVersionPath":"http://www.gstatic.com/codesite/ph/18339216115563546213","projectName":"usbloader-gui","projectHomeUrl":"/p/usbloader-gui","absoluteBaseUrl":"http://code.google.com","relativeBaseUrl":"","urlPrefix":"p","loggedInUserEmail":null}, '', 'svn1100', paths,
+ CR_BrowseIntegrationFactory);
+ 
+ codereviews.registerActivityListener(CR_ActivityType.REVEAL_DRAFT_PLATE, showPublishInstructions);
+ 
+ codereviews.registerActivityListener(CR_ActivityType.REVEAL_PUB_PLATE, pubRevealed);
+ codereviews.registerActivityListener(CR_ActivityType.REVEAL_DRAFT_PLATE, draftRevealed);
+ codereviews.registerActivityListener(CR_ActivityType.DISCARD_DRAFT_COMMENT, draftDestroyed);
+ 
+ 
+ var initialized = true;
+ reloadCursors();
+ }
+ window.onload = function() {keysOnLoadHandler(); revsOnLoadHandler();};
+
+</script>
+<script type="text/javascript" src="http://www.gstatic.com/codesite/ph/18339216115563546213/js/dit_scripts.js"></script>
+
+ 
+ 
+ 
+ <script type="text/javascript" src="http://www.gstatic.com/codesite/ph/18339216115563546213/js/ph_core.js"></script>
+ 
+ 
+ 
+ 
+ <script type="text/javascript" src="/js/codesite_product_dictionary_ph.pack.04102009.js"></script>
+</div> 
+<div id="footer" dir="ltr">
+ <div class="text">
+ &copy;2011 Google -
+ <a href="/projecthosting/terms.html">Terms</a> -
+ <a href="http://www.google.com/privacy.html">Privacy</a> -
+ <a href="/p/support/">Project Hosting Help</a>
+ </div>
+</div>
+ <div class="hostedBy" style="margin-top: -20px;">
+ <span style="vertical-align: top;">Powered by <a href="http://code.google.com/projecthosting/">Google Project Hosting</a></span>
+ </div>
+ 
+ 
+
+
+ 
+ </body>
+</html>
+

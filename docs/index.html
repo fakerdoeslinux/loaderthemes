@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Themeir — USB Loader GX Theme Manager for Wii U</title>
+  <meta name="description" content="A sleek, Google & Apple-inspired USB Loader GX theme manager for Wii U (Aroma). Browse, preview, install, and activate themes in one tap." />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <img src="assets/icon.png" alt="Themeir Icon" class="brand-icon" />
+        <span class="brand-name">Themeir</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#themes">Themes</a>
+        <a href="#credits">Credits</a>
+        <a href="#install" class="nav-cta">Get Themeir</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-badge">Wii U Aroma Homebrew &bull; .wuhb</div>
+      <div class="hero-icon-wrap">
+        <img src="assets/icon.png" alt="Themeir App Icon" class="hero-icon" />
+      </div>
+      <h1 class="hero-title">USB Loader GX themes,<br /><span class="gradient-text">effortlessly curated.</span></h1>
+      <p class="hero-subtitle">
+        Themeir brings a refined, dark-gradient interface to your Wii U GamePad and TV—letting you preview, install, and activate USB Loader GX themes in a single tap.
+      </p>
+      <div class="hero-actions">
+        <a href="#install" class="btn btn-primary">Download Themeir.wuhb</a>
+        <a href="#themes" class="btn btn-secondary">Browse 14 Bundled Themes</a>
+      </div>
+
+      <!-- Interactive App Mockup -->
+      <div class="mockup-frame glass-card">
+        <div class="mockup-topbar">
+          <div class="mockup-brand">
+            <img src="assets/icon.png" alt="" />
+            <span>Themeir</span>
+          </div>
+          <div class="mockup-pills">
+            <span class="pill active">Theme Store</span>
+            <span class="pill">Installed</span>
+            <span class="pill">Credits</span>
+          </div>
+          <div class="mockup-status">Active: Dark_def.them</div>
+        </div>
+        <div class="mockup-body">
+          <div class="mockup-list" id="mockup-list"></div>
+          <div class="mockup-preview">
+            <div class="mockup-preview-img-wrap">
+              <img id="mockup-preview-img" src="assets/previews/Dark_Clarity_v2.png" alt="Theme Preview" />
+            </div>
+            <div class="mockup-meta">
+              <div>
+                <h3 id="mockup-title">Dark Clarity v2</h3>
+                <p id="mockup-author">Creator: Grhum909 &bull; Version 3</p>
+              </div>
+              <span class="btn btn-primary btn-sm">Install &amp; Activate (A)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Bento Grid -->
+    <section id="features" class="section">
+      <div class="section-header">
+        <span class="eyebrow">DESIGNED FOR WII U</span>
+        <h2>Clean, fast, and native to Aroma.</h2>
+      </div>
+      <div class="bento-grid">
+        <article class="glass-card bento-card">
+          <div class="bento-icon blue">&#9889;</div>
+          <h3>One-Tap Install &amp; Activate</h3>
+          <p>Copies the <code>.them</code> file and its full image folder directly to <code>sd:/apps/usbloader_gx/theme/</code> with a live progress bar.</p>
+        </article>
+        <article class="glass-card bento-card">
+          <div class="bento-icon emerald">&#9881;</div>
+          <h3>Automatic GXGlobal.cfg Sync</h3>
+          <p>Updates your <code>theme =</code> entry in <code>GXGlobal.cfg</code> cleanly while preserving all your existing USB Loader GX settings.</p>
+        </article>
+        <article class="glass-card bento-card">
+          <div class="bento-icon violet">&#127912;</div>
+          <h3>Live Theme Previews</h3>
+          <p>Preview each theme's background artwork right on your Wii U GamePad or TV before installing or switching.</p>
+        </article>
+        <article class="glass-card bento-card">
+          <div class="bento-icon cyan">&#127918;</div>
+          <h3>GamePad Touch &amp; Controller</h3>
+          <p>Navigate with D-Pad, Left Stick, L/R shoulder buttons, or tap directly on the Wii U GamePad touchscreen.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Curated Themes Gallery -->
+    <section id="themes" class="section">
+      <div class="section-header">
+        <span class="eyebrow">BUNDLED COLLECTION</span>
+        <h2>14 Curated Themes, Ready Offline.</h2>
+        <p class="section-desc">Sourced from Avery's Custom USB Loader GX Themes collection and bundled right inside <code>Themeir.wuhb</code>.</p>
+      </div>
+      <div class="search-bar-wrap">
+        <input type="text" id="theme-search" class="search-input" placeholder="Search themes by name or creator..." aria-label="Search themes" />
+      </div>
+      <div class="themes-grid" id="themes-grid"></div>
+    </section>
+
+    <!-- Credits Section -->
+    <section id="credits" class="section">
+      <div class="section-header">
+        <span class="eyebrow">CREDITS &amp; CONTRIBUTORS</span>
+        <h2>Built with the community.</h2>
+      </div>
+
+      <div class="glass-card deepmind-banner">
+        <div>
+          <span class="pill-tag">Application Engineering &amp; UI</span>
+          <h3>Developed by Google DeepMind</h3>
+          <p>Designed with a black-gradient Apple &amp; Google inspired interface, Inter typography, and native Wii U SDL2 rendering.</p>
+        </div>
+      </div>
+
+      <div class="credits-grid">
+        <div class="glass-card credit-card">
+          <img src="assets/mii_fakerhog.png" alt="FAKERH0G Mii" class="mii-avatar" />
+          <div class="credit-info">
+            <h3>FAKERH0G</h3>
+            <span class="credit-role blue-text">Creator &amp; SD Theme Curator</span>
+            <p>Conceived Themeir, provided local SD card themes, and directed the interface and icon vision.</p>
+          </div>
+        </div>
+        <div class="glass-card credit-card">
+          <img src="assets/mii_avery.png" alt="Avery / The Smash Hawk Mii" class="mii-avatar" />
+          <div class="credit-info">
+            <h3>Avery / The Smash Hawk</h3>
+            <span class="credit-role emerald-text">PNID: AVERY1234321</span>
+            <p>Provided the Custom USB Loader GX Theme Collection featured in Themeir's built-in Theme Store.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install Section -->
+    <section id="install" class="section">
+      <div class="glass-card install-card">
+        <span class="eyebrow">QUICK SETUP</span>
+        <h2>Install on your Wii U in seconds.</h2>
+        <ol class="steps-list">
+          <li>Download <code>Themeir.wuhb</code> from the <a href="https://github.com/fakerdoeslinux/themeir/releases" target="_blank" rel="noopener">GitHub Releases</a> page (or build from source with <code>devkitPPC</code> &amp; <code>wut</code>).</li>
+          <li>Copy <code>Themeir.wuhb</code> to your Wii U SD card at <code>sd:/wiiu/apps/Themeir.wuhb</code>.</li>
+          <li>Launch <strong>Themeir</strong> from the Wii U Aroma Home Menu, pick a theme, and press <strong>A</strong> to install &amp; activate!</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Themeir &bull; Open-Source Wii U Homebrew &bull; Built by Google DeepMind for FAKERH0G &amp; Avery (AVERY1234321)</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
