@@ -16,6 +16,7 @@ public:
     bool init(ThemeManager* mgr);
     void run();
     void shutdown();
+    const std::string& lastError() const { return m_lastError; }
 
 private:
     ThemeManager* m_mgr = nullptr;
@@ -48,6 +49,7 @@ private:
     int m_instScrollRow = 0;
 
     std::string m_toastMsg;
+    std::string m_lastError;
     Uint32 m_toastUntil = 0;
     bool m_toastError = false;
 

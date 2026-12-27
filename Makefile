@@ -32,7 +32,7 @@ INCLUDES := -Isrc \
             -I$(PORT_PPC_INC)/libpng16 \
             -I$(PORT_PPC_INC)/webp
 
-ARCH     := -mcpu=750 -meabi -mhard-float
+ARCH     := -DESPRESSO -mcpu=750 -meabi -mhard-float
 CFLAGS   := -O2 -Wall -Wextra -ffunction-sections -fdata-sections $(ARCH) -D__WIIU__ -D__WUT__ $(INCLUDES)
 CXXFLAGS := $(CFLAGS) -std=gnu++17 -fno-rtti
 

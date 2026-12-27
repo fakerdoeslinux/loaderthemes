@@ -23,23 +23,67 @@ static SDL_Texture* loadTex(SDL_Renderer* r, const std::string& path) {
     return t;
 }
 
+#include <cstdio>
+
+static void bootLog(const char* msg) {
+    FILE* f = fopen("sd:/wiiu/apps/themeir_boot.log", "a");
+    if (!f) f = fopen("fs:/vol/external01/wiiu/apps/themeir_boot.log", "a");
+    if (f) {
+        fprintf(f, "%s\n", msg);
+        fflush(f);
+        fclose(f);
+    }
+}
+
 bool ThemeirUI::init(ThemeManager* mgr) {
     m_mgr = mgr;
-    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER | SDL_INIT_JOYSTICK) != 0) {
+    m_lastError.clear();
+    bootLog("[UI] Starting SDL_Init(SDL_INIT_VIDEO)...");
+
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+        m_lastError = std::string("SDL_Init(VIDEO) failed: ") + SDL_GetError();
+        bootLog(m_lastError.c_str());
         return false;
     }
-    IMG_Init(IMG_INIT_PNG | IMG_INIT_JPG);
-    TTF_Init();
 
-    m_window = SDL_CreateWindow("Themeir", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                                SCREEN_W, SCREEN_H, SDL_WINDOW_FULLSCREEN_DESKTOP);
-    if (!m_window) return false;
-
-    m_renderer = SDL_CreateRenderer(m_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-    if (!m_renderer) {
-        m_renderer = SDL_CreateRenderer(m_window, -1, SDL_RENDERER_SOFTWARE);
+    // Initialize input subsystems separately so a failure never aborts video startup
+    if (SDL_InitSubSystem(SDL_INIT_JOYSTICK) != 0) {
+        bootLog((std::string("[UI] WARN joystick: ") + SDL_GetError()).c_str());
     }
-    if (!m_renderer) return false;
+    if (SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) != 0) {
+        bootLog((std::string("[UI] WARN gamecontroller: ") + SDL_GetError()).c_str());
+    }
+
+    int imgFlags = IMG_Init(IMG_INIT_PNG | IMG_INIT_JPG);
+    if ((imgFlags & IMG_INIT_PNG) == 0) {
+        bootLog((std::string("[UI] WARN IMG_Init: ") + IMG_GetError()).c_str());
+    }
+    if (TTF_Init() != 0) {
+        bootLog((std::string("[UI] WARN TTF_Init: ") + TTF_GetError()).c_str());
+    }
+
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
+
+    // Use 0 (not SDL_WINDOW_FULLSCREEN_DESKTOP) for Wii U wiiu-sdl2 compatibility
+    bootLog("[UI] Creating 1280x720 window...");
+    m_window = SDL_CreateWindow("Themeir", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                                SCREEN_W, SCREEN_H, 0);
+    if (!m_window) {
+        m_lastError = std::string("SDL_CreateWindow failed: ") + SDL_GetError();
+        bootLog(m_lastError.c_str());
+        return false;
+    }
+
+    bootLog("[UI] Creating renderer...");
+    m_renderer = SDL_CreateRenderer(m_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if (!m_renderer) m_renderer = SDL_CreateRenderer(m_window, -1, SDL_RENDERER_ACCELERATED);
+    if (!m_renderer) m_renderer = SDL_CreateRenderer(m_window, -1, 0);
+    if (!m_renderer) m_renderer = SDL_CreateRenderer(m_window, -1, SDL_RENDERER_SOFTWARE);
+    if (!m_renderer) {
+        m_lastError = std::string("SDL_CreateRenderer failed: ") + SDL_GetError();
+        bootLog(m_lastError.c_str());
+        return false;
+    }
 
     SDL_RenderSetLogicalSize(m_renderer, SCREEN_W, SCREEN_H);
     SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
@@ -52,16 +96,19 @@ bool ThemeirUI::init(ThemeManager* mgr) {
     }
 
     const std::string& cr = m_mgr->contentRoot();
+    bootLog((std::string("[UI] contentRoot = ") + cr).c_str());
     m_fontTitle   = TTF_OpenFont((cr + "/fonts/Inter-Bold.ttf").c_str(), 26);
     m_fontHeading = TTF_OpenFont((cr + "/fonts/Inter-SemiBold.ttf").c_str(), 18);
     m_fontBody    = TTF_OpenFont((cr + "/fonts/Inter-Medium.ttf").c_str(), 15);
     m_fontCaption = TTF_OpenFont((cr + "/fonts/Inter-Regular.ttf").c_str(), 13);
+    if (!m_fontTitle) bootLog((std::string("[UI] WARN fontTitle missing: ") + TTF_GetError()).c_str());
 
     m_bgTex       = loadTex(m_renderer, cr + "/images/bg_gradient.png");
     m_iconTex     = loadTex(m_renderer, cr + "/images/app_icon.png");
     m_miiFakerTex = loadTex(m_renderer, cr + "/images/mii_fakerhog.png");
     m_miiAveryTex = loadTex(m_renderer, cr + "/images/mii_avery.png");
     m_deepmindTex = loadTex(m_renderer, cr + "/images/deepmind_logo.png");
+    bootLog("[UI] Init complete!");
 
     return true;
 }
