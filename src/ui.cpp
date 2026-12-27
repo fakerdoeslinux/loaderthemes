@@ -389,9 +389,10 @@ void ThemeirUI::renderBrowser(const std::vector<ThemeEntry>& list, int& idx, int
     }
 
     // Metadata
-    drawText(m_fontTitle, cur.title, 520, 476, {248, 250, 255, 255});
-    drawText(m_fontBody, "Creator: " + cur.author + "   |   Version: " + cur.version, 520, 514, {168, 178, 198, 255});
-    drawText(m_fontCaption, "Theme File: " + cur.themFile + "   ->   Folder: " + cur.imageFolder, 520, 540, {122, 132, 152, 255});
+    drawText(m_fontTitle, cur.title, 520, 470, {248, 250, 255, 255});
+    drawText(m_fontBody, "Creator: " + cur.author + "   |   Version: " + cur.version, 520, 506, {168, 178, 198, 255});
+    std::string metaLine = "Target: sd:/apps/usbloader_gx/theme/   |   Source: " + (cur.source.empty() ? "Local SD" : cur.source);
+    drawText(m_fontCaption, metaLine, 520, 534, {122, 132, 152, 255});
 
     // Primary Action Button
     if (isStore) {
@@ -469,8 +470,10 @@ void ThemeirUI::renderCreditsView(bool isModal) {
         drawPill(490, cy + 486, 300, 52, {59, 130, 246, 255}, {147, 197, 253, 200});
         drawText(m_fontHeading, "Continue  (A)", 640, cy + 501, {255, 255, 255, 255}, 0, true);
     } else {
-        drawText(m_fontCaption, "Themeir v1.0  •  Themes install to sd:/apps/usbloader_gx/theme/ and update GXGlobal.cfg",
-                 640, cy + 468, {136, 146, 166, 255}, 0, true);
+        drawText(m_fontCaption, "Web Sources: drive.google.com (Avery)  •  archive.org/details/nintendo-s-wiich  •  archive.org/details/darkcity_202506",
+                 640, cy + 456, {147, 197, 253, 255}, 0, true);
+        drawText(m_fontCaption, "Installs to sd:/apps/usbloader_gx/theme/ (/run/media/fakerhog/WiiSD/apps/usbloader_gx/theme/) & updates GXGlobal.cfg",
+                 640, cy + 478, {136, 146, 166, 255}, 0, true);
     }
 }
 

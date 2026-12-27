@@ -10,6 +10,7 @@ struct ThemeEntry {
     std::string themFile;    // e.g. "E darkclarityv2.them"
     std::string imageFolder; // e.g. "Dark Clarity v2"
     std::string previewPath; // full path to preview png
+    std::string source;      // web or collection source
     bool isInstalled = false;
     bool isActive = false;
 };

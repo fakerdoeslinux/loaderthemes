@@ -5,7 +5,8 @@
     "version": "3",
     "themFile": "E darkclarityv2.them",
     "folder": "Dark Clarity v2",
-    "preview": "assets/previews/Dark_Clarity_v2.png"
+    "preview": "assets/previews/Dark_Clarity_v2.png",
+    "source": "Avery's Drive (drive.google.com)"
   },
   {
     "title": "Material Light",
@@ -13,7 +14,8 @@
     "version": "1",
     "themFile": "MaterialLight.them",
     "folder": "MaterialLight",
-    "preview": "assets/previews/MaterialLight.png"
+    "preview": "assets/previews/MaterialLight.png",
+    "source": "Avery's Drive (drive.google.com)"
   },
   {
     "title": "Neon",
@@ -21,7 +23,8 @@
     "version": "1",
     "themFile": "Neon.them",
     "folder": "Neon",
-    "preview": "assets/previews/Neon.png"
+    "preview": "assets/previews/Neon.png",
+    "source": "Avery's Drive (drive.google.com)"
   },
   {
     "title": "Material Dark",
@@ -29,7 +32,8 @@
     "version": "1",
     "themFile": "S MaterialDark.them",
     "folder": "MaterialDark",
-    "preview": "assets/previews/MaterialDark.png"
+    "preview": "assets/previews/MaterialDark.png",
+    "source": "Avery's Drive (drive.google.com)"
   },
   {
     "title": "Wiiverse",
@@ -37,7 +41,8 @@
     "version": "1",
     "themFile": "Wiiverse.them",
     "folder": "Wiiverse",
-    "preview": "assets/previews/Wiiverse.png"
+    "preview": "assets/previews/Wiiverse.png",
+    "source": "Avery's Drive (drive.google.com)"
   },
   {
     "title": "DarkGXRed",
@@ -45,7 +50,8 @@
     "version": "1",
     "themFile": "ZZ Z Z DarkGXRed.them",
     "folder": "DarkGXRed",
-    "preview": "assets/previews/DarkGXRed.png"
+    "preview": "assets/previews/DarkGXRed.png",
+    "source": "Avery's Drive (drive.google.com)"
   },
   {
     "title": "Quartz",
@@ -53,7 +59,17 @@
     "version": "4",
     "themFile": "ZZZZZZZQuartz.them",
     "folder": "Quartz",
-    "preview": "assets/previews/Quartz.png"
+    "preview": "assets/previews/Quartz.png",
+    "source": "Avery's Drive (drive.google.com)"
+  },
+  {
+    "title": "Dark City (GX 4.0)",
+    "author": "Community",
+    "version": "Example",
+    "themFile": "darkcity.them",
+    "folder": "Example",
+    "preview": "assets/previews/Example.png",
+    "source": "archive.org/details/darkcity_202506"
   },
   {
     "title": "default",
@@ -61,7 +77,8 @@
     "version": "1",
     "themFile": "default.them",
     "folder": "default",
-    "preview": "assets/previews/default.png"
+    "preview": "assets/previews/default.png",
+    "source": "Avery's Drive (drive.google.com)"
   },
   {
     "title": "Gamecube",
@@ -69,7 +86,8 @@
     "version": "1.0",
     "themFile": "gamecube.them",
     "folder": "gamecube",
-    "preview": "assets/previews/gamecube.png"
+    "preview": "assets/previews/gamecube.png",
+    "source": "Avery's Drive (drive.google.com)"
   },
   {
     "title": "n_switch",
@@ -77,7 +95,8 @@
     "version": "1",
     "themFile": "n_switch.them",
     "folder": "n_switch",
-    "preview": "assets/previews/n_switch.png"
+    "preview": "assets/previews/n_switch.png",
+    "source": "Avery's Drive (drive.google.com)"
   },
   {
     "title": "PS4",
@@ -85,7 +104,26 @@
     "version": "1",
     "themFile": "ps4.them",
     "folder": "PS4",
-    "preview": "assets/previews/PS4.png"
+    "preview": "assets/previews/PS4.png",
+    "source": "Avery's Drive (drive.google.com)"
+  },
+  {
+    "title": "sWiich Dark",
+    "author": "yuuiko",
+    "version": "1",
+    "themFile": "sWiich Dark.them",
+    "folder": "sWiich Dark",
+    "preview": "assets/previews/sWiich_Dark.png",
+    "source": "archive.org/details/nintendo-s-wiich"
+  },
+  {
+    "title": "sWiich Light",
+    "author": "yuuiko",
+    "version": "1",
+    "themFile": "sWiich.them",
+    "folder": "sWiich",
+    "preview": "assets/previews/sWiich.png",
+    "source": "archive.org/details/nintendo-s-wiich"
   },
   {
     "title": "Wii Bleu",
@@ -93,7 +131,8 @@
     "version": "1",
     "themFile": "wiibleu.them",
     "folder": "Wii Bleu",
-    "preview": "assets/previews/Wii_Bleu.png"
+    "preview": "assets/previews/Wii_Bleu.png",
+    "source": "Avery's Drive (drive.google.com)"
   },
   {
     "title": "n_switch_smash02",
@@ -101,7 +140,8 @@
     "version": "1",
     "themFile": "yxz n_switch_c002.them",
     "folder": "n_switch_smash02",
-    "preview": "assets/previews/n_switch_smash02.png"
+    "preview": "assets/previews/n_switch_smash02.png",
+    "source": "Avery's Drive (drive.google.com)"
   },
   {
     "title": "n_switch_splatoon01",
@@ -109,6 +149,7 @@
     "version": "1",
     "themFile": "zyxwv n_switch_c003.them",
     "folder": "n_switch_splatoon01",
-    "preview": "assets/previews/n_switch_splatoon01.png"
+    "preview": "assets/previews/n_switch_splatoon01.png",
+    "source": "Avery's Drive (drive.google.com)"
   }
 ]

@@ -47,6 +47,9 @@ bool ThemeManager::init() {
         } else if (dirExists("fs:/vol/external01")) {
             m_sdRoot = "fs:/vol/external01";
             m_sdMounted = true;
+        } else if (dirExists("/run/media/fakerhog/WiiSD")) {
+            m_sdRoot = "/run/media/fakerhog/WiiSD";
+            m_sdMounted = true;
         }
     }
 
@@ -128,6 +131,7 @@ void ThemeManager::loadCatalog() {
         if (cols.size() >= 6 && !cols[5].empty()) {
             t.previewPath = m_contentRoot + "/themes/" + cols[5];
         }
+        t.source = (cols.size() >= 7 && !cols[6].empty()) ? cols[6] : "Avery's Drive";
         m_catalog.push_back(t);
     }
 }
