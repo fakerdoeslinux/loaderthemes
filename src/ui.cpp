@@ -1,7 +1,10 @@
 #include "ui.hpp"
 #include <SDL2/SDL_image.h>
-#include <SDL2/SDL2_gfxPrimitives.h>
 #include <algorithm>
+#include <cstdio>
+#ifdef __WIIU__
+#include <vpad/input.h>
+#endif
 
 static const int SCREEN_W = 1280;
 static const int SCREEN_H = 720;
@@ -89,9 +92,11 @@ bool ThemeirUI::init(ThemeManager* mgr) {
     SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
 
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
-        if (SDL_IsGameController(i)) {
+        if (!m_pad && SDL_IsGameController(i)) {
             m_pad = SDL_GameControllerOpen(i);
-            if (m_pad) break;
+        }
+        if (!m_joy) {
+            m_joy = SDL_JoystickOpen(i);
         }
     }
 
@@ -114,6 +119,11 @@ bool ThemeirUI::init(ThemeManager* mgr) {
 }
 
 void ThemeirUI::shutdown() {
+    for (auto& kv : m_textCache) {
+        if (kv.second.tex) SDL_DestroyTexture(kv.second.tex);
+    }
+    m_textCache.clear();
+
     for (auto& kv : m_thumbCache) {
         if (kv.second) SDL_DestroyTexture(kv.second);
     }
@@ -131,6 +141,7 @@ void ThemeirUI::shutdown() {
     if (m_fontCaption) TTF_CloseFont(m_fontCaption);
 
     if (m_pad) SDL_GameControllerClose(m_pad);
+    if (m_joy) SDL_JoystickClose(m_joy);
     if (m_renderer) SDL_DestroyRenderer(m_renderer);
     if (m_window) SDL_DestroyWindow(m_window);
 
@@ -143,7 +154,6 @@ void ThemeirUI::run() {
     while (m_running) {
         handleEvents();
         render();
-        SDL_Delay(16);
     }
 }
 
@@ -313,10 +323,66 @@ void ThemeirUI::handleTouch(int x, int y) {
 }
 
 void ThemeirUI::handleEvents() {
+#ifdef __WIIU__
+    // Direct Wii U GamePad polling for instant button & touch response
+    static bool lastTouch = false;
+    VPADStatus vpad;
+    VPADReadError vpadErr = VPAD_READ_SUCCESS;
+    int readCount = VPADRead(VPAD_CHAN_0, &vpad, 1, &vpadErr);
+    if (readCount > 0 && vpadErr == VPAD_READ_SUCCESS) {
+        uint32_t trig = vpad.trigger;
+        if (trig & VPAD_BUTTON_LEFT)  moveGridSelection(-1, 0);
+        if (trig & VPAD_BUTTON_RIGHT) moveGridSelection(1, 0);
+        if (trig & VPAD_BUTTON_UP)    moveGridSelection(0, -1);
+        if (trig & VPAD_BUTTON_DOWN)  moveGridSelection(0, 1);
+        if (trig & VPAD_BUTTON_L) {
+            if (!m_showWelcome && !m_showDetail) switchTab((AppTab)(((int)m_tab + 2) % 3));
+        }
+        if (trig & VPAD_BUTTON_R) {
+            if (!m_showWelcome && !m_showDetail) switchTab((AppTab)(((int)m_tab + 1) % 3));
+        }
+        if (trig & VPAD_BUTTON_A)    handleActionA();
+        if (trig & VPAD_BUTTON_B)    handleActionB();
+        if (trig & VPAD_BUTTON_X)    handleActionX();
+        if (trig & VPAD_BUTTON_Y) {
+            if (!m_showWelcome) switchTab(AppTab::Credits);
+        }
+        if (trig & VPAD_BUTTON_PLUS) m_running = false;
+
+        bool touching = (vpad.tpNormal.touched != 0);
+        if (touching && !lastTouch) {
+            VPADTouchData cal;
+            VPADGetTPCalibratedPoint(VPAD_CHAN_0, &cal, &vpad.tpNormal);
+            int tx = (int)(cal.x);
+            int ty = (int)(cal.y);
+            // VPAD calibrated coordinates are 1280x720
+            if (tx >= 0 && tx < SCREEN_W && ty >= 0 && ty < SCREEN_H) {
+                handleTouch(tx, ty);
+            }
+        }
+        lastTouch = touching;
+    }
+#endif
+
     SDL_Event ev;
     while (SDL_PollEvent(&ev)) {
         if (ev.type == SDL_QUIT) {
             m_running = false;
+        } else if (ev.type == SDL_JOYBUTTONDOWN) {
+            // Fallback for Pro Controller / Classic Controller / Wiimote
+            switch (ev.jbutton.button) {
+                case 0:  handleActionA(); break;
+                case 1:  handleActionB(); break;
+                case 2:  handleActionX(); break;
+                case 3:  if (!m_showWelcome) switchTab(AppTab::Credits); break;
+                case 4:  if (!m_showWelcome && !m_showDetail) switchTab((AppTab)(((int)m_tab + 2) % 3)); break;
+                case 5:  if (!m_showWelcome && !m_showDetail) switchTab((AppTab)(((int)m_tab + 1) % 3)); break;
+                case 10: m_running = false; break;
+                case 12: moveGridSelection(-1, 0); break;
+                case 13: moveGridSelection(0, -1); break;
+                case 14: moveGridSelection(1, 0); break;
+                case 15: moveGridSelection(0, 1); break;
+            }
         } else if (ev.type == SDL_CONTROLLERBUTTONDOWN) {
             switch (ev.cbutton.button) {
                 case SDL_CONTROLLER_BUTTON_DPAD_LEFT:  moveGridSelection(-1, 0); break;
@@ -360,22 +426,55 @@ void ThemeirUI::handleEvents() {
 
 void ThemeirUI::drawText(TTF_Font* font, const std::string& text, int x, int y, SDL_Color col, int maxW, bool centerX) {
     if (!font || text.empty()) return;
-    SDL_Surface* surf = (maxW > 0)
-        ? TTF_RenderUTF8_Blended_Wrapped(font, text.c_str(), col, (Uint32)maxW)
-        : TTF_RenderUTF8_Blended(font, text.c_str(), col);
-    if (!surf) return;
-    SDL_Texture* tex = SDL_CreateTextureFromSurface(m_renderer, surf);
-    if (tex) {
-        SDL_Rect dst{ centerX ? (x - surf->w / 2) : x, y, surf->w, surf->h };
-        SDL_RenderCopy(m_renderer, tex, nullptr, &dst);
-        SDL_DestroyTexture(tex);
+
+    char keyBuf[96];
+    snprintf(keyBuf, sizeof(keyBuf), "%p|%u|%u|%u|%u|%d|", (void*)font, col.r, col.g, col.b, col.a, maxW);
+    std::string key = std::string(keyBuf) + text;
+
+    auto it = m_textCache.find(key);
+    if (it == m_textCache.end()) {
+        SDL_Surface* surf = (maxW > 0)
+            ? TTF_RenderUTF8_Blended_Wrapped(font, text.c_str(), col, (Uint32)maxW)
+            : TTF_RenderUTF8_Blended(font, text.c_str(), col);
+        CachedText ct;
+        if (surf) {
+            ct.tex = SDL_CreateTextureFromSurface(m_renderer, surf);
+            ct.w = surf->w;
+            ct.h = surf->h;
+            SDL_FreeSurface(surf);
+        }
+        // Keep cache bounded
+        if (m_textCache.size() > 260) {
+            for (auto& kv : m_textCache) {
+                if (kv.second.tex) SDL_DestroyTexture(kv.second.tex);
+            }
+            m_textCache.clear();
+        }
+        it = m_textCache.emplace(key, ct).first;
     }
-    SDL_FreeSurface(surf);
+
+    if (it->second.tex) {
+        SDL_Rect dst{ centerX ? (x - it->second.w / 2) : x, y, it->second.w, it->second.h };
+        SDL_RenderCopy(m_renderer, it->second.tex, nullptr, &dst);
+    }
+}
+
+static inline void fillRectRGBA(SDL_Renderer* r, int x, int y, int w, int h, Uint8 R, Uint8 G, Uint8 B, Uint8 A) {
+    SDL_SetRenderDrawColor(r, R, G, B, A);
+    SDL_Rect rc{ x, y, w, h };
+    SDL_RenderFillRect(r, &rc);
+}
+
+static inline void strokeRectRGBA(SDL_Renderer* r, int x, int y, int w, int h, Uint8 R, Uint8 G, Uint8 B, Uint8 A) {
+    SDL_SetRenderDrawColor(r, R, G, B, A);
+    SDL_Rect rc{ x, y, w, h };
+    SDL_RenderDrawRect(r, &rc);
 }
 
 void ThemeirUI::drawGlassCard(int x, int y, int w, int h, int rad, SDL_Color fill, SDL_Color border) {
-    roundedBoxRGBA(m_renderer, x, y, x + w, y + h, rad, fill.r, fill.g, fill.b, fill.a);
-    roundedRectangleRGBA(m_renderer, x, y, x + w, y + h, rad, border.r, border.g, border.b, border.a);
+    (void)rad;
+    fillRectRGBA(m_renderer, x, y, w, h, fill.r, fill.g, fill.b, fill.a);
+    strokeRectRGBA(m_renderer, x, y, w, h, border.r, border.g, border.b, border.a);
 }
 
 void ThemeirUI::drawPill(int x, int y, int w, int h, SDL_Color fill, SDL_Color border) {
@@ -383,9 +482,9 @@ void ThemeirUI::drawPill(int x, int y, int w, int h, SDL_Color fill, SDL_Color b
 }
 
 void ThemeirUI::renderSidebar() {
-    // Sleek Themiify/UTheme-style left navigation rail
-    boxRGBA(m_renderer, 0, 0, SIDEBAR_W, SCREEN_H, 10, 12, 18, 225);
-    vlineRGBA(m_renderer, SIDEBAR_W, 0, SCREEN_H, 255, 255, 255, 24);
+    fillRectRGBA(m_renderer, 0, 0, SIDEBAR_W, SCREEN_H, 10, 12, 18, 230);
+    SDL_SetRenderDrawColor(m_renderer, 255, 255, 255, 24);
+    SDL_RenderDrawLine(m_renderer, SIDEBAR_W, 0, SIDEBAR_W, SCREEN_H);
 
     if (m_iconTex) {
         SDL_Rect r{ 22, 26, 42, 42 };
@@ -456,7 +555,7 @@ void ThemeirUI::renderCardGrid(const std::vector<ThemeEntry>& list, int& idx, in
             SDL_Color bord = sel ? SDL_Color{59, 130, 246, 255} : SDL_Color{255, 255, 255, 24};
             drawGlassCard(cx, cy, CARD_W, CARD_H, 16, fill, bord);
             if (sel) {
-                roundedRectangleRGBA(m_renderer, cx - 1, cy - 1, cx + CARD_W + 1, cy + CARD_H + 1, 17, 96, 165, 250, 180);
+                strokeRectRGBA(m_renderer, cx - 1, cy - 1, CARD_W + 2, CARD_H + 2, 96, 165, 250, 220);
             }
 
             // Large visual thumbnail (Themiify/UTheme card style)
@@ -495,7 +594,7 @@ void ThemeirUI::renderCardGrid(const std::vector<ThemeEntry>& list, int& idx, in
 }
 
 void ThemeirUI::renderDetailModal(const ThemeEntry& cur, bool isStore) {
-    boxRGBA(m_renderer, 0, 0, SCREEN_W, SCREEN_H, 4, 5, 9, 195);
+    fillRectRGBA(m_renderer, 0, 0, SCREEN_W, SCREEN_H, 4, 5, 9, 195);
     drawGlassCard(240, 80, 800, 560, 24, {18, 21, 30, 248}, {255, 255, 255, 36});
 
     // Hero preview image
@@ -531,7 +630,7 @@ void ThemeirUI::renderDetailModal(const ThemeEntry& cur, bool isStore) {
 
 void ThemeirUI::renderCreditsView(bool isModal) {
     if (isModal) {
-        boxRGBA(m_renderer, 0, 0, SCREEN_W, SCREEN_H, 4, 5, 8, 210);
+        fillRectRGBA(m_renderer, 0, 0, SCREEN_W, SCREEN_H, 4, 5, 8, 210);
     }
 
     int cx = isModal ? 170 : GRID_X;
@@ -598,7 +697,7 @@ void ThemeirUI::renderCreditsView(bool isModal) {
 
 void ThemeirUI::renderProgressOverlay() {
     if (!m_installing) return;
-    boxRGBA(m_renderer, 0, 0, SCREEN_W, SCREEN_H, 0, 0, 0, 180);
+    fillRectRGBA(m_renderer, 0, 0, SCREEN_W, SCREEN_H, 0, 0, 0, 180);
     drawGlassCard(340, 270, 600, 160, 20, {22, 25, 34, 245}, {255, 255, 255, 40});
     drawText(m_fontHeading, "Installing Theme...", 640, 298, {245, 247, 252, 255}, 0, true);
     drawText(m_fontCaption, m_progMsg, 640, 332, {168, 178, 198, 255}, 0, true);

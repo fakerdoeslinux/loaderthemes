@@ -5,6 +5,12 @@
 #include <string>
 #include <unordered_map>
 
+struct CachedText {
+    SDL_Texture* tex = nullptr;
+    int w = 0;
+    int h = 0;
+};
+
 enum class AppTab {
     Store = 0,
     Installed = 1,
@@ -23,6 +29,7 @@ private:
     SDL_Window* m_window = nullptr;
     SDL_Renderer* m_renderer = nullptr;
     SDL_GameController* m_pad = nullptr;
+    SDL_Joystick* m_joy = nullptr;
 
     TTF_Font* m_fontTitle = nullptr;
     TTF_Font* m_fontHeading = nullptr;
@@ -35,8 +42,9 @@ private:
     SDL_Texture* m_miiAveryTex = nullptr;
     SDL_Texture* m_deepmindTex = nullptr;
 
-    // Texture cache for visual card grid previews (Themiify / UTheme style)
+    // Texture caches for 60 FPS rendering on Wii U
     std::unordered_map<std::string, SDL_Texture*> m_thumbCache;
+    std::unordered_map<std::string, CachedText> m_textCache;
 
     bool m_running = true;
     bool m_showWelcome = true;
