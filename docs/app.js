@@ -41,7 +41,7 @@
           <div class="theme-card-body">
             <h3>${t.title}</h3>
             <p>by ${t.author} &bull; v${t.version}</p>
-            <p style="margin-top:4px;font-size:0.76rem;color:#60a5fa;">${t.source || "Avery's Drive"}</p>
+            <p style="margin-top:4px;font-size:0.76rem;color:#2563eb;font-weight:500;">${t.source || "Avery's Drive"}</p>
           </div>
         `;
         grid.appendChild(card);
