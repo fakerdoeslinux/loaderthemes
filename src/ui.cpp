@@ -824,7 +824,7 @@ void ThemeirUI::renderCreditsView(bool isModal) {
         drawPill(480, cy + 484, 320, 52, {59, 130, 246, 255}, {147, 197, 253, 200});
         drawText(m_fontHeading, "Continue  (A)", 640, cy + 499, {255, 255, 255, 255}, 0, true);
     } else {
-        drawText(m_fontCaption, "Web Sources: drive.google.com (Avery)  •  archive.org/details/nintendo-s-wiich  •  archive.org/details/darkcity_202506",
+        drawText(m_fontCaption, "Web Sources: drive.google.com (Avery)  •  archive.org  •  gbatemp.net",
                  cx + cw / 2, cy + 474, {147, 197, 253, 255}, 0, true);
         drawText(m_fontCaption, "Installs to sd:/apps/usbloader_gx/theme/  & updates GXGlobal.cfg automatically",
                  cx + cw / 2, cy + 502, {136, 146, 166, 255}, 0, true);

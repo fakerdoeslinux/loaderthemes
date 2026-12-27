@@ -36,6 +36,15 @@
     "source": "Avery's Drive (drive.google.com)"
   },
   {
+    "title": "Umbra GX",
+    "author": "sk",
+    "version": "f",
+    "themFile": "Umbra GX.them",
+    "folder": "Umbra GX",
+    "preview": "assets/previews/Umbra_GX.png",
+    "source": "gbatemp.net/download/umbra-gx-a-usb-loader-gx-theme.38975"
+  },
+  {
     "title": "Wiiverse",
     "author": "Miguel Angel",
     "version": "1",
@@ -61,6 +70,15 @@
     "folder": "Quartz",
     "preview": "assets/previews/Quartz.png",
     "source": "Avery's Drive (drive.google.com)"
+  },
+  {
+    "title": "Animal Crossing",
+    "author": "nully",
+    "version": "1",
+    "themFile": "acwii.them",
+    "folder": "acwii",
+    "preview": "assets/previews/acwii.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-animal-crossing.38953"
   },
   {
     "title": "Dark City (GX 4.0)",
@@ -108,6 +126,15 @@
     "source": "Avery's Drive (drive.google.com)"
   },
   {
+    "title": "RetroTV",
+    "author": "nully",
+    "version": "1",
+    "themFile": "retrotv.them",
+    "folder": "retrotv",
+    "preview": "assets/previews/retrotv.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-retrotv.38946"
+  },
+  {
     "title": "sWiich Dark",
     "author": "yuuiko",
     "version": "1",
@@ -126,6 +153,15 @@
     "source": "archive.org/details/nintendo-s-wiich"
   },
   {
+    "title": "Super Switch Light",
+    "author": "nully",
+    "version": "1",
+    "themFile": "superswitchlight.them",
+    "folder": "superswitchlight",
+    "preview": "assets/previews/superswitchlight.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-super-switch-light.38865"
+  },
+  {
     "title": "Wii Bleu",
     "author": "Grhum909",
     "version": "1",
@@ -142,6 +178,15 @@
     "folder": "n_switch_smash02",
     "preview": "assets/previews/n_switch_smash02.png",
     "source": "Avery's Drive (drive.google.com)"
+  },
+  {
+    "title": "Zinc UX",
+    "author": "nully",
+    "version": "1.02",
+    "themFile": "zincx.them",
+    "folder": "zincx",
+    "preview": "assets/previews/zincx.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-zinc-ux.38959"
   },
   {
     "title": "n_switch_splatoon01",
