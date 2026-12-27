@@ -24,7 +24,7 @@ A sleek, Google & Apple-inspired **USB Loader GX** theme manager for **Wii U (Ar
 ## Credits
 - **App Built by**: Google DeepMind
 - **FAKERH0G**: Creator & SD Theme Curator
-- **Avery / The Smash Hawk** (`PNID: AVERY1234321`): Custom USB Loader GX Theme Collection
+- **Avery / The Smash Hawk**: Custom USB Loader GX Theme Collection
 
 ## Building from Source
 Requires `devkitPPC`, `wut`, `wut-tools` (`wuhbtool`, `elf2rpl`), `wiiu-sdl2`, `wiiu-sdl2_ttf`, `wiiu-sdl2_image`, and `wiiu-sdl2_gfx`:

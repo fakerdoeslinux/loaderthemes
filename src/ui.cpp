@@ -5,6 +5,15 @@
 
 static const int SCREEN_W = 1280;
 static const int SCREEN_H = 720;
+static const int SIDEBAR_W = 224;
+static const int GRID_COLS = 3;
+static const int GRID_VIS_ROWS = 2;
+static const int CARD_W = 318;
+static const int CARD_H = 242;
+static const int CARD_GAP_X = 20;
+static const int CARD_GAP_Y = 20;
+static const int GRID_X = SIDEBAR_W + 30;
+static const int GRID_Y = 104;
 
 static SDL_Texture* loadTex(SDL_Renderer* r, const std::string& path) {
     SDL_Surface* s = IMG_Load(path.c_str());
@@ -44,7 +53,7 @@ bool ThemeirUI::init(ThemeManager* mgr) {
 
     const std::string& cr = m_mgr->contentRoot();
     m_fontTitle   = TTF_OpenFont((cr + "/fonts/Inter-Bold.ttf").c_str(), 26);
-    m_fontHeading = TTF_OpenFont((cr + "/fonts/Inter-SemiBold.ttf").c_str(), 19);
+    m_fontHeading = TTF_OpenFont((cr + "/fonts/Inter-SemiBold.ttf").c_str(), 18);
     m_fontBody    = TTF_OpenFont((cr + "/fonts/Inter-Medium.ttf").c_str(), 15);
     m_fontCaption = TTF_OpenFont((cr + "/fonts/Inter-Regular.ttf").c_str(), 13);
 
@@ -57,7 +66,11 @@ bool ThemeirUI::init(ThemeManager* mgr) {
 }
 
 void ThemeirUI::shutdown() {
-    if (m_previewTex) SDL_DestroyTexture(m_previewTex);
+    for (auto& kv : m_thumbCache) {
+        if (kv.second) SDL_DestroyTexture(kv.second);
+    }
+    m_thumbCache.clear();
+
     if (m_bgTex) SDL_DestroyTexture(m_bgTex);
     if (m_iconTex) SDL_DestroyTexture(m_iconTex);
     if (m_miiFakerTex) SDL_DestroyTexture(m_miiFakerTex);
@@ -88,25 +101,37 @@ void ThemeirUI::run() {
 void ThemeirUI::showToast(const std::string& msg, bool isError) {
     m_toastMsg = msg;
     m_toastError = isError;
-    m_toastUntil = SDL_GetTicks() + 3600;
+    m_toastUntil = SDL_GetTicks() + 3400;
 }
 
 void ThemeirUI::switchTab(AppTab t) {
     m_tab = t;
-    m_previewLoadedPath.clear();
+    m_showDetail = false;
 }
 
-void ThemeirUI::moveSelection(int delta) {
-    if (m_showWelcome || m_tab == AppTab::Credits) return;
+SDL_Texture* ThemeirUI::getThumbTexture(const std::string& path) {
+    if (path.empty()) return nullptr;
+    auto it = m_thumbCache.find(path);
+    if (it != m_thumbCache.end()) return it->second;
+    SDL_Texture* tex = loadTex(m_renderer, path);
+    m_thumbCache[path] = tex;
+    return tex;
+}
+
+void ThemeirUI::moveGridSelection(int dCol, int dRow) {
+    if (m_showWelcome || m_showDetail || m_tab == AppTab::Credits) return;
     const auto& list = (m_tab == AppTab::Store) ? m_mgr->catalogThemes() : m_mgr->installedThemes();
     if (list.empty()) return;
     int& idx = (m_tab == AppTab::Store) ? m_storeIdx : m_instIdx;
-    int& scroll = (m_tab == AppTab::Store) ? m_storeScroll : m_instScroll;
+    int& scrollRow = (m_tab == AppTab::Store) ? m_storeScrollRow : m_instScrollRow;
 
-    idx = std::max(0, std::min((int)list.size() - 1, idx + delta));
-    const int visibleRows = 7;
-    if (idx < scroll) scroll = idx;
-    if (idx >= scroll + visibleRows) scroll = idx - visibleRows + 1;
+    int newIdx = idx + dCol + dRow * GRID_COLS;
+    newIdx = std::max(0, std::min((int)list.size() - 1, newIdx));
+    idx = newIdx;
+
+    int row = idx / GRID_COLS;
+    if (row < scrollRow) scrollRow = row;
+    if (row >= scrollRow + GRID_VIS_ROWS) scrollRow = row - GRID_VIS_ROWS + 1;
 }
 
 void ThemeirUI::handleActionA() {
@@ -116,11 +141,18 @@ void ThemeirUI::handleActionA() {
     }
     if (m_tab == AppTab::Credits) return;
 
-    if (m_tab == AppTab::Store) {
-        const auto& list = m_mgr->catalogThemes();
-        if (m_storeIdx < 0 || m_storeIdx >= (int)list.size()) return;
-        const ThemeEntry t = list[m_storeIdx];
+    const auto& list = (m_tab == AppTab::Store) ? m_mgr->catalogThemes() : m_mgr->installedThemes();
+    int idx = (m_tab == AppTab::Store) ? m_storeIdx : m_instIdx;
+    if (idx < 0 || idx >= (int)list.size()) return;
 
+    // First press A opens UTheme/Themiify-style detail preview drawer; second press installs/activates
+    if (!m_showDetail) {
+        m_showDetail = true;
+        return;
+    }
+
+    const ThemeEntry t = list[idx];
+    if (m_tab == AppTab::Store) {
         m_installing = true;
         std::string err;
         bool ok = m_mgr->installTheme(t, true, [&](int done, int total, const std::string& msg) {
@@ -130,21 +162,30 @@ void ThemeirUI::handleActionA() {
             render();
         }, err);
         m_installing = false;
+        m_showDetail = false;
         if (ok) {
             showToast("Installed & activated \"" + t.title + "\"!", false);
         } else {
             showToast(err.empty() ? "Install failed." : err, true);
         }
-    } else if (m_tab == AppTab::Installed) {
-        const auto& list = m_mgr->installedThemes();
-        if (m_instIdx < 0 || m_instIdx >= (int)list.size()) return;
-        const ThemeEntry t = list[m_instIdx];
+    } else {
         std::string err;
+        m_showDetail = false;
         if (m_mgr->activateTheme(t.themFile, err)) {
             showToast("Activated \"" + t.title + "\" in GXGlobal.cfg", false);
         } else {
             showToast(err, true);
         }
+    }
+}
+
+void ThemeirUI::handleActionB() {
+    if (m_showWelcome) {
+        m_showWelcome = false;
+    } else if (m_showDetail) {
+        m_showDetail = false;
+    } else if (m_tab != AppTab::Store) {
+        switchTab(AppTab::Store);
     }
 }
 
@@ -155,10 +196,11 @@ void ThemeirUI::handleActionX() {
         if (m_storeIdx < 0 || m_storeIdx >= (int)list.size()) return;
         const ThemeEntry& t = list[m_storeIdx];
         if (!t.isInstalled) {
-            showToast("Press A to install this theme first.", true);
+            showToast("Install this theme first with A.", true);
             return;
         }
         std::string err;
+        m_showDetail = false;
         if (m_mgr->activateTheme(t.themFile, err)) {
             showToast("Activated \"" + t.title + "\"!", false);
         } else {
@@ -172,45 +214,52 @@ void ThemeirUI::handleActionX() {
 
 void ThemeirUI::handleTouch(int x, int y) {
     if (m_showWelcome) {
-        // Any tap on Continue button or card dismisses welcome
-        if (x >= 490 && x <= 790 && y >= 555 && y <= 615) {
+        if (x >= 480 && x <= 800 && y >= 548 && y <= 608) {
             m_showWelcome = false;
         }
         return;
     }
 
-    // Header segmented tabs: y in [22, 66]
-    if (y >= 22 && y <= 66) {
-        if (x >= 380 && x < 540) { switchTab(AppTab::Store); return; }
-        if (x >= 540 && x < 700) { switchTab(AppTab::Installed); return; }
-        if (x >= 700 && x < 860) { switchTab(AppTab::Credits); return; }
-    }
-
-    if (m_tab == AppTab::Credits) return;
-
-    const auto& list = (m_tab == AppTab::Store) ? m_mgr->catalogThemes() : m_mgr->installedThemes();
-    int& idx = (m_tab == AppTab::Store) ? m_storeIdx : m_instIdx;
-    int& scroll = (m_tab == AppTab::Store) ? m_storeScroll : m_instScroll;
-
-    // Left list items: x in [40, 460], y starts at 114, row height 74
-    if (x >= 40 && x <= 460 && y >= 114 && y < 114 + 7 * 74) {
-        int row = (y - 114) / 74;
-        int target = scroll + row;
-        if (target >= 0 && target < (int)list.size()) {
-            idx = target;
+    if (m_showDetail) {
+        // Detail modal buttons
+        if (x >= 290 && x <= 570 && y >= 566 && y <= 616) {
+            handleActionA();
+        } else if (x >= 590 && x <= 800 && y >= 566 && y <= 616) {
+            handleActionX();
+        } else if (x >= 820 && x <= 990 && y >= 566 && y <= 616) {
+            m_showDetail = false;
+        } else if (x < 240 || x > 1040 || y < 80 || y > 640) {
+            m_showDetail = false;
         }
         return;
     }
 
-    // Primary action button on right card: x in [530, 810], y in [570, 622]
-    if (x >= 530 && x <= 810 && y >= 570 && y <= 622) {
-        handleActionA();
-        return;
+    // Left sidebar navigation
+    if (x >= 16 && x <= SIDEBAR_W - 16) {
+        if (y >= 116 && y < 170) { switchTab(AppTab::Store); return; }
+        if (y >= 176 && y < 230) { switchTab(AppTab::Installed); return; }
+        if (y >= 236 && y < 290) { switchTab(AppTab::Credits); return; }
     }
-    // Secondary action button on right card: x in [830, 1070], y in [570, 622]
-    if (x >= 830 && x <= 1070 && y >= 570 && y <= 622) {
-        handleActionX();
-        return;
+
+    if (m_tab == AppTab::Credits) return;
+
+    // Visual card grid hit testing
+    const auto& list = (m_tab == AppTab::Store) ? m_mgr->catalogThemes() : m_mgr->installedThemes();
+    int& idx = (m_tab == AppTab::Store) ? m_storeIdx : m_instIdx;
+    int& scrollRow = (m_tab == AppTab::Store) ? m_storeScrollRow : m_instScrollRow;
+
+    for (int r = 0; r < GRID_VIS_ROWS; ++r) {
+        for (int c = 0; c < GRID_COLS; ++c) {
+            int i = (scrollRow + r) * GRID_COLS + c;
+            if (i < 0 || i >= (int)list.size()) continue;
+            int cx = GRID_X + c * (CARD_W + CARD_GAP_X);
+            int cy = GRID_Y + r * (CARD_H + CARD_GAP_Y);
+            if (x >= cx && x <= cx + CARD_W && y >= cy && y <= cy + CARD_H) {
+                idx = i;
+                m_showDetail = true;
+                return;
+            }
+        }
     }
 }
 
@@ -221,25 +270,18 @@ void ThemeirUI::handleEvents() {
             m_running = false;
         } else if (ev.type == SDL_CONTROLLERBUTTONDOWN) {
             switch (ev.cbutton.button) {
-                case SDL_CONTROLLER_BUTTON_DPAD_UP:    moveSelection(-1); break;
-                case SDL_CONTROLLER_BUTTON_DPAD_DOWN:  moveSelection(1); break;
+                case SDL_CONTROLLER_BUTTON_DPAD_LEFT:  moveGridSelection(-1, 0); break;
+                case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: moveGridSelection(1, 0); break;
+                case SDL_CONTROLLER_BUTTON_DPAD_UP:    moveGridSelection(0, -1); break;
+                case SDL_CONTROLLER_BUTTON_DPAD_DOWN:  moveGridSelection(0, 1); break;
                 case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:
-                    if (!m_showWelcome) {
-                        int t = ((int)m_tab + 2) % 3;
-                        switchTab((AppTab)t);
-                    }
+                    if (!m_showWelcome && !m_showDetail) switchTab((AppTab)(((int)m_tab + 2) % 3));
                     break;
                 case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:
-                    if (!m_showWelcome) {
-                        int t = ((int)m_tab + 1) % 3;
-                        switchTab((AppTab)t);
-                    }
+                    if (!m_showWelcome && !m_showDetail) switchTab((AppTab)(((int)m_tab + 1) % 3));
                     break;
                 case SDL_CONTROLLER_BUTTON_A: handleActionA(); break;
-                case SDL_CONTROLLER_BUTTON_B:
-                    if (m_showWelcome) m_showWelcome = false;
-                    else if (m_tab != AppTab::Store) switchTab(AppTab::Store);
-                    break;
+                case SDL_CONTROLLER_BUTTON_B: handleActionB(); break;
                 case SDL_CONTROLLER_BUTTON_X: handleActionX(); break;
                 case SDL_CONTROLLER_BUTTON_Y:
                     if (!m_showWelcome) switchTab(AppTab::Credits);
@@ -250,18 +292,17 @@ void ThemeirUI::handleEvents() {
             }
         } else if (ev.type == SDL_KEYDOWN) {
             switch (ev.key.keysym.sym) {
-                case SDLK_UP:     moveSelection(-1); break;
-                case SDLK_DOWN:   moveSelection(1); break;
-                case SDLK_LEFT:   if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 2) % 3)); break;
-                case SDLK_RIGHT:  if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 1) % 3)); break;
+                case SDLK_LEFT:   moveGridSelection(-1, 0); break;
+                case SDLK_RIGHT:  moveGridSelection(1, 0); break;
+                case SDLK_UP:     moveGridSelection(0, -1); break;
+                case SDLK_DOWN:   moveGridSelection(0, 1); break;
                 case SDLK_RETURN:
                 case SDLK_SPACE:  handleActionA(); break;
+                case SDLK_BACKSPACE: handleActionB(); break;
                 case SDLK_ESCAPE: m_running = false; break;
             }
         } else if (ev.type == SDL_FINGERDOWN) {
-            int tx = (int)(ev.tfinger.x * SCREEN_W);
-            int ty = (int)(ev.tfinger.y * SCREEN_H);
-            handleTouch(tx, ty);
+            handleTouch((int)(ev.tfinger.x * SCREEN_W), (int)(ev.tfinger.y * SCREEN_H));
         } else if (ev.type == SDL_MOUSEBUTTONDOWN) {
             handleTouch(ev.button.x, ev.button.y);
         }
@@ -292,140 +333,160 @@ void ThemeirUI::drawPill(int x, int y, int w, int h, SDL_Color fill, SDL_Color b
     drawGlassCard(x, y, w, h, h / 2, fill, border);
 }
 
-void ThemeirUI::updatePreviewTexture(const std::string& path) {
-    if (path == m_previewLoadedPath) return;
-    if (m_previewTex) {
-        SDL_DestroyTexture(m_previewTex);
-        m_previewTex = nullptr;
-    }
-    m_previewLoadedPath = path;
-    if (!path.empty()) {
-        m_previewTex = loadTex(m_renderer, path);
-    }
-}
-
-void ThemeirUI::renderHeader() {
-    // Subtle top bar glass strip
-    boxRGBA(m_renderer, 0, 0, SCREEN_W, 88, 12, 14, 20, 195);
-    hlineRGBA(m_renderer, 0, SCREEN_W, 88, 255, 255, 255, 24);
+void ThemeirUI::renderSidebar() {
+    // Sleek Themiify/UTheme-style left navigation rail
+    boxRGBA(m_renderer, 0, 0, SIDEBAR_W, SCREEN_H, 10, 12, 18, 225);
+    vlineRGBA(m_renderer, SIDEBAR_W, 0, SCREEN_H, 255, 255, 255, 24);
 
     if (m_iconTex) {
-        SDL_Rect r{ 40, 22, 44, 44 };
+        SDL_Rect r{ 22, 26, 42, 42 };
         SDL_RenderCopy(m_renderer, m_iconTex, nullptr, &r);
     }
-    drawText(m_fontTitle, "Themeir", 98, 26, {245, 247, 252, 255});
+    drawText(m_fontTitle, "Themeir", 74, 28, {248, 250, 255, 255});
+    drawText(m_fontCaption, "GX Theme Manager", 74, 56, {136, 146, 166, 255});
 
-    // Segmented Pill Switcher
-    drawPill(380, 22, 480, 44, {24, 27, 36, 235}, {255, 255, 255, 30});
     const char* labels[3] = { "Theme Store", "Installed", "Credits" };
     for (int i = 0; i < 3; ++i) {
-        int px = 384 + i * 158;
+        int by = 118 + i * 58;
         bool active = ((int)m_tab == i);
-        if (active) {
-            drawPill(px, 26, 154, 36, {59, 130, 246, 255}, {96, 165, 250, 255});
-        }
-        SDL_Color tc = active ? SDL_Color{255, 255, 255, 255} : SDL_Color{170, 178, 196, 255};
-        drawText(m_fontBody, labels[i], px + 77, 34, tc, 0, true);
+        SDL_Color fill = active ? SDL_Color{59, 130, 246, 235} : SDL_Color{255, 255, 255, 10};
+        SDL_Color bord = active ? SDL_Color{147, 197, 253, 180} : SDL_Color{255, 255, 255, 16};
+        drawGlassCard(18, by, SIDEBAR_W - 36, 46, 12, fill, bord);
+        SDL_Color tc = active ? SDL_Color{255, 255, 255, 255} : SDL_Color{180, 188, 206, 255};
+        drawText(m_fontBody, labels[i], 36, by + 13, tc);
     }
 
-    // Active theme pill on right
+    // Bottom active theme status card
+    drawGlassCard(18, SCREEN_H - 132, SIDEBAR_W - 36, 110, 14, {20, 24, 34, 235}, {56, 189, 248, 65});
+    drawText(m_fontCaption, "ACTIVE THEME", 32, SCREEN_H - 118, {56, 189, 248, 255});
     std::string act = m_mgr->activeThemFile().empty() ? "None" : m_mgr->activeThemFile();
-    if (act.size() > 22) act = act.substr(0, 19) + "...";
-    drawPill(930, 26, 310, 36, {22, 26, 35, 220}, {56, 189, 248, 85});
-    drawText(m_fontCaption, "Active: " + act, 1085, 36, {186, 230, 253, 255}, 0, true);
+    if (act.size() > 19) act = act.substr(0, 16) + "...";
+    drawText(m_fontBody, act, 32, SCREEN_H - 96, {245, 247, 252, 255});
+    drawText(m_fontCaption, "sd:/apps/usbloader_gx/", 32, SCREEN_H - 64, {126, 136, 156, 255});
+    drawText(m_fontCaption, "theme/", 32, SCREEN_H - 46, {126, 136, 156, 255});
 }
 
-void ThemeirUI::renderBrowser(const std::vector<ThemeEntry>& list, int& idx, int& scroll, bool isStore) {
+void ThemeirUI::renderCardGrid(const std::vector<ThemeEntry>& list, int& idx, int& scrollRow, bool isStore) {
+    // Top page header inside main content pane
+    std::string heading = isStore ? "Theme Store" : "Installed Themes";
+    std::string sub = isStore
+        ? std::to_string(list.size()) + " curated themes ready to preview & install"
+        : std::to_string(list.size()) + " themes found on sd:/apps/usbloader_gx/theme/";
+    drawText(m_fontTitle, heading, GRID_X, 26, {248, 250, 255, 255});
+    drawText(m_fontCaption, sub, GRID_X, 60, {148, 158, 178, 255});
+
+    // Subtle control hint on right
+    drawPill(SCREEN_W - 350, 34, 320, 34, {22, 26, 36, 210}, {255, 255, 255, 26});
+    drawText(m_fontCaption, "A: Preview  •  L/R: Tabs  •  +: Exit", SCREEN_W - 190, 42, {180, 188, 206, 255}, 0, true);
+
     if (list.empty()) {
-        drawGlassCard(40, 114, 1200, 520, 20, {20, 23, 31, 210}, {255, 255, 255, 26});
-        drawText(m_fontHeading, isStore ? "No bundled themes found." : "No themes found on SD card.", 640, 340, {210, 215, 228, 255}, 0, true);
-        drawText(m_fontBody, "Check sd:/apps/usbloader_gx/theme/ or install from Theme Store.", 640, 376, {140, 148, 166, 255}, 0, true);
+        drawGlassCard(GRID_X, GRID_Y, 994, 504, 20, {20, 23, 31, 210}, {255, 255, 255, 26});
+        drawText(m_fontHeading, isStore ? "No bundled themes found." : "No themes on SD card.",
+                 GRID_X + 497, 330, {215, 222, 235, 255}, 0, true);
         return;
     }
 
     if (idx >= (int)list.size()) idx = (int)list.size() - 1;
     if (idx < 0) idx = 0;
 
-    // Left list pane
-    const int visibleRows = 7;
-    int end = std::min((int)list.size(), scroll + visibleRows);
-    for (int i = scroll; i < end; ++i) {
-        int row = i - scroll;
-        int ry = 114 + row * 74;
-        bool sel = (i == idx);
-        SDL_Color fill = sel ? SDL_Color{36, 44, 62, 240} : SDL_Color{20, 23, 31, 195};
-        SDL_Color bord = sel ? SDL_Color{59, 130, 246, 230} : SDL_Color{255, 255, 255, 22};
-        drawGlassCard(40, ry, 420, 64, 14, fill, bord);
+    for (int r = 0; r < GRID_VIS_ROWS; ++r) {
+        for (int c = 0; c < GRID_COLS; ++c) {
+            int i = (scrollRow + r) * GRID_COLS + c;
+            if (i < 0 || i >= (int)list.size()) continue;
+            const ThemeEntry& t = list[i];
 
-        const ThemeEntry& t = list[i];
-        std::string title = t.title;
-        if (title.size() > 24) title = title.substr(0, 21) + "...";
-        drawText(m_fontBody, title, 58, ry + 11, {245, 247, 252, 255});
-        drawText(m_fontCaption, "by " + t.author, 58, ry + 35, {148, 158, 178, 255});
+            int cx = GRID_X + c * (CARD_W + CARD_GAP_X);
+            int cy = GRID_Y + r * (CARD_H + CARD_GAP_Y);
+            bool sel = (i == idx);
 
-        // Status pill
-        if (t.isActive) {
-            drawPill(358, ry + 19, 86, 26, {16, 185, 129, 45}, {16, 185, 129, 180});
-            drawText(m_fontCaption, "Active", 401, ry + 24, {110, 231, 183, 255}, 0, true);
-        } else if (t.isInstalled && isStore) {
-            drawPill(348, ry + 19, 96, 26, {59, 130, 246, 40}, {59, 130, 246, 150});
-            drawText(m_fontCaption, "Installed", 396, ry + 24, {147, 197, 253, 255}, 0, true);
+            SDL_Color fill = sel ? SDL_Color{32, 40, 58, 245} : SDL_Color{20, 23, 32, 220};
+            SDL_Color bord = sel ? SDL_Color{59, 130, 246, 255} : SDL_Color{255, 255, 255, 24};
+            drawGlassCard(cx, cy, CARD_W, CARD_H, 16, fill, bord);
+            if (sel) {
+                roundedRectangleRGBA(m_renderer, cx - 1, cy - 1, cx + CARD_W + 1, cy + CARD_H + 1, 17, 96, 165, 250, 180);
+            }
+
+            // Large visual thumbnail (Themiify/UTheme card style)
+            drawGlassCard(cx + 10, cy + 10, CARD_W - 20, 158, 11, {8, 10, 15, 255}, {255, 255, 255, 18});
+            SDL_Texture* thumb = getThumbTexture(t.previewPath);
+            if (thumb) {
+                SDL_Rect dst{ cx + 12, cy + 12, CARD_W - 24, 154 };
+                SDL_RenderCopy(m_renderer, thumb, nullptr, &dst);
+            } else {
+                drawText(m_fontCaption, "No Preview", cx + CARD_W / 2, cy + 80, {120, 130, 150, 255}, 0, true);
+            }
+
+            // Card status pill overlaid at top-right of thumbnail
+            if (t.isActive) {
+                drawPill(cx + CARD_W - 92, cy + 18, 74, 24, {16, 185, 129, 225}, {167, 243, 208, 220});
+                drawText(m_fontCaption, "Active", cx + CARD_W - 55, cy + 22, {255, 255, 255, 255}, 0, true);
+            } else if (t.isInstalled && isStore) {
+                drawPill(cx + CARD_W - 100, cy + 18, 82, 24, {59, 130, 246, 220}, {191, 219, 254, 200});
+                drawText(m_fontCaption, "Installed", cx + CARD_W - 59, cy + 22, {255, 255, 255, 255}, 0, true);
+            }
+
+            std::string title = t.title;
+            if (title.size() > 24) title = title.substr(0, 21) + "...";
+            drawText(m_fontHeading, title, cx + 14, cy + 180, {245, 247, 252, 255});
+            drawText(m_fontCaption, "by " + t.author + "  •  v" + t.version, cx + 14, cy + 209, {148, 158, 178, 255});
         }
     }
 
-    // Right preview & detail card
-    const ThemeEntry& cur = list[idx];
-    updatePreviewTexture(cur.previewPath);
+    // Bottom pagination indicator
+    int totalRows = ((int)list.size() + GRID_COLS - 1) / GRID_COLS;
+    std::string pageInfo = "Row " + std::to_string(scrollRow + 1) + "-" +
+                           std::to_string(std::min(totalRows, scrollRow + GRID_VIS_ROWS)) +
+                           " of " + std::to_string(totalRows) +
+                           "   •   Press A to preview & install";
+    drawText(m_fontCaption, pageInfo, GRID_X + 497, 652, {126, 136, 156, 255}, 0, true);
+}
 
-    drawGlassCard(488, 114, 752, 524, 22, {20, 23, 31, 220}, {255, 255, 255, 28});
+void ThemeirUI::renderDetailModal(const ThemeEntry& cur, bool isStore) {
+    boxRGBA(m_renderer, 0, 0, SCREEN_W, SCREEN_H, 4, 5, 9, 195);
+    drawGlassCard(240, 80, 800, 560, 24, {18, 21, 30, 248}, {255, 255, 255, 36});
 
-    // Preview box
-    drawGlassCard(518, 140, 692, 320, 16, {10, 12, 18, 255}, {255, 255, 255, 24});
-    if (m_previewTex) {
-        SDL_Rect pr{ 524, 146, 680, 308 };
-        SDL_RenderCopy(m_renderer, m_previewTex, nullptr, &pr);
-    } else {
-        drawText(m_fontBody, "No Preview Image Available", 864, 290, {130, 138, 156, 255}, 0, true);
+    // Hero preview image
+    drawGlassCard(272, 112, 736, 316, 16, {8, 10, 15, 255}, {255, 255, 255, 26});
+    SDL_Texture* thumb = getThumbTexture(cur.previewPath);
+    if (thumb) {
+        SDL_Rect pr{ 278, 118, 724, 304 };
+        SDL_RenderCopy(m_renderer, thumb, nullptr, &pr);
     }
 
-    // Metadata
-    drawText(m_fontTitle, cur.title, 520, 470, {248, 250, 255, 255});
-    drawText(m_fontBody, "Creator: " + cur.author + "   |   Version: " + cur.version, 520, 506, {168, 178, 198, 255});
-    std::string metaLine = "Target: sd:/apps/usbloader_gx/theme/   |   Source: " + (cur.source.empty() ? "Local SD" : cur.source);
-    drawText(m_fontCaption, metaLine, 520, 534, {122, 132, 152, 255});
+    drawText(m_fontTitle, cur.title, 276, 444, {248, 250, 255, 255});
+    drawText(m_fontBody, "Creator: " + cur.author + "   •   Version: " + cur.version, 276, 482, {172, 182, 202, 255});
+    drawText(m_fontCaption, "Source: " + (cur.source.empty() ? "Local SD Card" : cur.source), 276, 510, {147, 197, 253, 255});
+    drawText(m_fontCaption, "Install Path: sd:/apps/usbloader_gx/theme/" + cur.themFile, 276, 532, {122, 132, 152, 255});
 
-    // Primary Action Button
     if (isStore) {
-        drawPill(520, 574, 280, 46, {59, 130, 246, 255}, {147, 197, 253, 180});
+        drawPill(290, 566, 280, 48, {59, 130, 246, 255}, {147, 197, 253, 200});
         drawText(m_fontBody, cur.isInstalled ? "Reinstall & Activate  (A)" : "Install & Activate  (A)",
-                 660, 588, {255, 255, 255, 255}, 0, true);
-
-        if (cur.isInstalled) {
-            drawPill(818, 574, 220, 46, {34, 40, 56, 240}, {255, 255, 255, 50});
-            drawText(m_fontBody, "Activate Only  (X)", 928, 588, {225, 232, 245, 255}, 0, true);
-        }
+                 430, 581, {255, 255, 255, 255}, 0, true);
+        drawPill(590, 566, 210, 48, {34, 40, 56, 240}, {255, 255, 255, 45});
+        drawText(m_fontBody, "Activate Only  (X)", 695, 581, {225, 232, 245, 255}, 0, true);
     } else {
-        drawPill(520, 574, 260, 46, {16, 185, 129, 230}, {110, 231, 183, 180});
+        drawPill(290, 566, 280, 48, {16, 185, 129, 235}, {110, 231, 183, 200});
         drawText(m_fontBody, cur.isActive ? "Currently Active  (A)" : "Set Active Theme  (A)",
-                 650, 588, {255, 255, 255, 255}, 0, true);
-
-        drawPill(798, 574, 210, 46, {34, 40, 56, 240}, {255, 255, 255, 50});
-        drawText(m_fontBody, "Refresh List  (X)", 903, 588, {225, 232, 245, 255}, 0, true);
+                 430, 581, {255, 255, 255, 255}, 0, true);
+        drawPill(590, 566, 210, 48, {34, 40, 56, 240}, {255, 255, 255, 45});
+        drawText(m_fontBody, "Refresh List  (X)", 695, 581, {225, 232, 245, 255}, 0, true);
     }
+
+    drawPill(820, 566, 170, 48, {28, 32, 44, 240}, {255, 255, 255, 36});
+    drawText(m_fontBody, "Close  (B)", 905, 581, {210, 216, 230, 255}, 0, true);
 }
 
 void ThemeirUI::renderCreditsView(bool isModal) {
     if (isModal) {
-        boxRGBA(m_renderer, 0, 0, SCREEN_W, SCREEN_H, 4, 5, 8, 200);
+        boxRGBA(m_renderer, 0, 0, SCREEN_W, SCREEN_H, 4, 5, 8, 210);
     }
 
-    int cx = 170;
-    int cy = isModal ? 64 : 114;
-    int cw = 940;
-    int ch = isModal ? 590 : 524;
+    int cx = isModal ? 170 : GRID_X;
+    int cy = isModal ? 64 : 60;
+    int cw = isModal ? 940 : 994;
+    int ch = isModal ? 590 : 596;
     drawGlassCard(cx, cy, cw, ch, 26, {18, 21, 29, 242}, {255, 255, 255, 36});
 
-    // Top app branding
     if (m_iconTex) {
         SDL_Rect ir{ cx + 44, cy + 34, 72, 72 };
         SDL_RenderCopy(m_renderer, m_iconTex, nullptr, &ir);
@@ -433,58 +494,54 @@ void ThemeirUI::renderCreditsView(bool isModal) {
     drawText(m_fontTitle, "Welcome to Themeir", cx + 134, cy + 38, {248, 250, 255, 255});
     drawText(m_fontBody, "USB Loader GX Theme Manager for Wii U (Aroma)", cx + 134, cy + 74, {158, 168, 188, 255});
 
-    // Google DeepMind credit pill
     drawGlassCard(cx + 44, cy + 126, cw - 88, 66, 16, {28, 34, 50, 230}, {59, 130, 246, 110});
     drawText(m_fontHeading, "App Built by Google DeepMind", cx + 70, cy + 138, {147, 197, 253, 255});
-    drawText(m_fontCaption, "Designed with a dark-gradient Apple & Google inspired interface for Wii U homebrew.",
+    drawText(m_fontCaption, "Dark-gradient interface inspired by Themiify, UTheme, Apple, and Google design.",
              cx + 70, cy + 165, {185, 195, 215, 255});
 
-    // Theme Providers section
     drawText(m_fontHeading, "Theme Curators & Contributors", cx + 44, cy + 214, {238, 242, 250, 255});
 
-    // Card 1: FAKERH0G
     int cardW = (cw - 108) / 2;
+    // Card 1: FAKERH0G (arms-down Mii portrait)
     drawGlassCard(cx + 44, cy + 250, cardW, 186, 18, {24, 28, 39, 235}, {255, 255, 255, 30});
     if (m_miiFakerTex) {
-        SDL_Rect mr{ cx + 66, cy + 288, 108, 108 };
+        SDL_Rect mr{ cx + 66, cy + 286, 112, 112 };
         SDL_RenderCopy(m_renderer, m_miiFakerTex, nullptr, &mr);
     }
-    drawText(m_fontHeading, "FAKERH0G", cx + 192, cy + 294, {248, 250, 255, 255});
-    drawText(m_fontBody, "Creator & SD Theme Curator", cx + 192, cy + 324, {147, 197, 253, 255});
-    drawText(m_fontCaption, "Provided local SD themes &", cx + 192, cy + 356, {158, 168, 188, 255});
-    drawText(m_fontCaption, "directed Themeir's vision.", cx + 192, cy + 375, {158, 168, 188, 255});
+    drawText(m_fontHeading, "FAKERH0G", cx + 194, cy + 294, {248, 250, 255, 255});
+    drawText(m_fontBody, "Creator & SD Theme Curator", cx + 194, cy + 324, {147, 197, 253, 255});
+    drawText(m_fontCaption, "Provided local SD themes &", cx + 194, cy + 356, {158, 168, 188, 255});
+    drawText(m_fontCaption, "directed Themeir's vision.", cx + 194, cy + 375, {158, 168, 188, 255});
 
-    // Card 2: Avery / The Smash Hawk
+    // Card 2: Avery / The Smash Hawk (PNID removed, arms-down Mii portrait)
     int c2x = cx + 64 + cardW;
     drawGlassCard(c2x, cy + 250, cardW, 186, 18, {24, 28, 39, 235}, {255, 255, 255, 30});
     if (m_miiAveryTex) {
-        SDL_Rect mr{ c2x + 22, cy + 288, 108, 108 };
+        SDL_Rect mr{ c2x + 22, cy + 286, 112, 112 };
         SDL_RenderCopy(m_renderer, m_miiAveryTex, nullptr, &mr);
     }
-    drawText(m_fontHeading, "Avery / The Smash Hawk", c2x + 148, cy + 294, {248, 250, 255, 255});
-    drawText(m_fontBody, "PNID: AVERY1234321", c2x + 148, cy + 324, {110, 231, 183, 255});
-    drawText(m_fontCaption, "Provided the Custom USB", c2x + 148, cy + 356, {158, 168, 188, 255});
-    drawText(m_fontCaption, "Loader GX Theme Collection.", c2x + 148, cy + 375, {158, 168, 188, 255});
+    drawText(m_fontHeading, "Avery / The Smash Hawk", c2x + 150, cy + 294, {248, 250, 255, 255});
+    drawText(m_fontBody, "Custom Theme Contributor", c2x + 150, cy + 324, {110, 231, 183, 255});
+    drawText(m_fontCaption, "Provided the Custom USB", c2x + 150, cy + 356, {158, 168, 188, 255});
+    drawText(m_fontCaption, "Loader GX Theme Collection.", c2x + 150, cy + 375, {158, 168, 188, 255});
 
     if (isModal) {
-        drawPill(490, cy + 486, 300, 52, {59, 130, 246, 255}, {147, 197, 253, 200});
-        drawText(m_fontHeading, "Continue  (A)", 640, cy + 501, {255, 255, 255, 255}, 0, true);
+        drawPill(480, cy + 484, 320, 52, {59, 130, 246, 255}, {147, 197, 253, 200});
+        drawText(m_fontHeading, "Continue  (A)", 640, cy + 499, {255, 255, 255, 255}, 0, true);
     } else {
         drawText(m_fontCaption, "Web Sources: drive.google.com (Avery)  •  archive.org/details/nintendo-s-wiich  •  archive.org/details/darkcity_202506",
-                 640, cy + 456, {147, 197, 253, 255}, 0, true);
-        drawText(m_fontCaption, "Installs to sd:/apps/usbloader_gx/theme/ (/run/media/fakerhog/WiiSD/apps/usbloader_gx/theme/) & updates GXGlobal.cfg",
-                 640, cy + 478, {136, 146, 166, 255}, 0, true);
+                 cx + cw / 2, cy + 474, {147, 197, 253, 255}, 0, true);
+        drawText(m_fontCaption, "Installs to sd:/apps/usbloader_gx/theme/  & updates GXGlobal.cfg automatically",
+                 cx + cw / 2, cy + 502, {136, 146, 166, 255}, 0, true);
     }
 }
 
 void ThemeirUI::renderProgressOverlay() {
     if (!m_installing) return;
-    boxRGBA(m_renderer, 0, 0, SCREEN_W, SCREEN_H, 0, 0, 0, 175);
+    boxRGBA(m_renderer, 0, 0, SCREEN_W, SCREEN_H, 0, 0, 0, 180);
     drawGlassCard(340, 270, 600, 160, 20, {22, 25, 34, 245}, {255, 255, 255, 40});
     drawText(m_fontHeading, "Installing Theme...", 640, 298, {245, 247, 252, 255}, 0, true);
     drawText(m_fontCaption, m_progMsg, 640, 332, {168, 178, 198, 255}, 0, true);
-
-    // Progress bar track
     drawPill(390, 372, 500, 18, {12, 14, 20, 255}, {255, 255, 255, 25});
     float frac = (float)m_progDone / (float)std::max(1, m_progTotal);
     int fillW = std::max(18, (int)(500 * frac));
@@ -495,14 +552,8 @@ void ThemeirUI::renderToast() {
     if (m_toastMsg.empty() || SDL_GetTicks() > m_toastUntil) return;
     SDL_Color fill = m_toastError ? SDL_Color{153, 27, 27, 235} : SDL_Color{16, 120, 86, 235};
     SDL_Color bord = m_toastError ? SDL_Color{248, 113, 113, 200} : SDL_Color{110, 231, 183, 200};
-    drawPill(340, 650, 600, 42, fill, bord);
-    drawText(m_fontBody, m_toastMsg, 640, 661, {255, 255, 255, 255}, 0, true);
-}
-
-void ThemeirUI::renderFooter() {
-    drawText(m_fontCaption,
-             "D-Pad: Navigate   •   L/R: Switch Tab   •   A: Install / Activate   •   Y: Credits   •   +/Start: Exit",
-             640, 694, {122, 132, 150, 255}, 0, true);
+    drawPill(380, 650, 600, 42, fill, bord);
+    drawText(m_fontBody, m_toastMsg, 680, 661, {255, 255, 255, 255}, 0, true);
 }
 
 void ThemeirUI::render() {
@@ -513,17 +564,23 @@ void ThemeirUI::render() {
         SDL_RenderCopy(m_renderer, m_bgTex, nullptr, nullptr);
     }
 
-    renderHeader();
+    renderSidebar();
 
     if (m_tab == AppTab::Store) {
-        renderBrowser(m_mgr->catalogThemes(), m_storeIdx, m_storeScroll, true);
+        renderCardGrid(m_mgr->catalogThemes(), m_storeIdx, m_storeScrollRow, true);
     } else if (m_tab == AppTab::Installed) {
-        renderBrowser(m_mgr->installedThemes(), m_instIdx, m_instScroll, false);
+        renderCardGrid(m_mgr->installedThemes(), m_instIdx, m_instScrollRow, false);
     } else {
         renderCreditsView(false);
     }
 
-    renderFooter();
+    if (m_showDetail) {
+        const auto& list = (m_tab == AppTab::Store) ? m_mgr->catalogThemes() : m_mgr->installedThemes();
+        int idx = (m_tab == AppTab::Store) ? m_storeIdx : m_instIdx;
+        if (idx >= 0 && idx < (int)list.size()) {
+            renderDetailModal(list[idx], m_tab == AppTab::Store);
+        }
+    }
 
     if (m_showWelcome) {
         renderCreditsView(true);
