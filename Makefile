@@ -12,7 +12,7 @@ LD       := $(PREFIX)g++
 ELF2RPL  := $(DEVKITPRO)/tools/bin/elf2rpl
 WUHBTOOL := $(DEVKITPRO)/tools/bin/wuhbtool
 
-TARGET   := Themeir
+TARGET   := LoaderThemes
 BUILD    := build
 
 SOURCES  := src/main.cpp src/theme_manager.cpp src/ui.cpp
@@ -65,8 +65,8 @@ $(TARGET).rpx: $(TARGET).elf
 
 $(TARGET).wuhb: $(TARGET).rpx meta/icon.png
 	$(WUHBTOOL) $< $@ \
-		--name="Themeir" \
-		--short-name="Themeir" \
+		--name="LoaderThemes" \
+		--short-name="LoaderThemes" \
 		--author="Google DeepMind & FAKERH0G" \
 		--icon=meta/icon.png \
 		--content=romfs

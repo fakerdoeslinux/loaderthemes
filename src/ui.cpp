@@ -27,8 +27,8 @@ static SDL_Texture* loadTex(SDL_Renderer* r, const std::string& path) {
 }
 
 static void bootLog(const char* msg) {
-    FILE* f = fopen("sd:/wiiu/apps/themeir_boot.log", "a");
-    if (!f) f = fopen("fs:/vol/external01/wiiu/apps/themeir_boot.log", "a");
+    FILE* f = fopen("sd:/wiiu/apps/loaderthemes_boot.log", "a");
+    if (!f) f = fopen("fs:/vol/external01/wiiu/apps/loaderthemes_boot.log", "a");
     if (f) {
         fprintf(f, "%s\n", msg);
         fflush(f);
@@ -74,7 +74,7 @@ bool ThemeirUI::init(ThemeManager* mgr) {
 
     // Use 0 (not SDL_WINDOW_FULLSCREEN_DESKTOP) for Wii U wiiu-sdl2 compatibility
     bootLog("[UI] Creating 1280x720 window...");
-    m_window = SDL_CreateWindow("Themeir", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+    m_window = SDL_CreateWindow("LoaderThemes", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                 SCREEN_W, SCREEN_H, 0);
     if (!m_window) {
         m_lastError = std::string("SDL_CreateWindow failed: ") + SDL_GetError();
@@ -617,7 +617,7 @@ void ThemeirUI::renderSidebar() {
         SDL_Rect r{ 22, 26, 42, 42 };
         SDL_RenderCopy(m_renderer, m_iconTex, nullptr, &r);
     }
-    drawText(m_fontTitle, "Themeir", 74, 28, {248, 250, 255, 255});
+    drawText(m_fontTitle, "LoaderThemes", 74, 28, {248, 250, 255, 255});
     drawText(m_fontCaption, "GX Theme Manager", 74, 56, {136, 146, 166, 255});
 
     const char* labels[3] = { "Theme Store", "Installed", "Credits" };
@@ -772,7 +772,7 @@ void ThemeirUI::renderCreditsView(bool isModal) {
         SDL_Rect ir{ cx + 44, cy + 34, 72, 72 };
         SDL_RenderCopy(m_renderer, m_iconTex, nullptr, &ir);
     }
-    drawText(m_fontTitle, "Welcome to Themeir", cx + 134, cy + 38, {248, 250, 255, 255});
+    drawText(m_fontTitle, "Welcome to LoaderThemes", cx + 134, cy + 38, {248, 250, 255, 255});
     drawText(m_fontBody, "USB Loader GX Theme Manager for Wii U (Aroma)", cx + 134, cy + 74, {158, 168, 188, 255});
 
     drawGlassCard(cx + 44, cy + 124, cw - 88, 76, 16, {24, 30, 44, 240}, {59, 130, 246, 120});
@@ -806,7 +806,7 @@ void ThemeirUI::renderCreditsView(bool isModal) {
     drawText(m_fontHeading, "FAKERH0G", cx + 194, cy + 294, {248, 250, 255, 255});
     drawText(m_fontBody, "Creator & SD Theme Curator", cx + 194, cy + 324, {147, 197, 253, 255});
     drawText(m_fontCaption, "Provided local SD themes &", cx + 194, cy + 356, {158, 168, 188, 255});
-    drawText(m_fontCaption, "directed Themeir's vision.", cx + 194, cy + 375, {158, 168, 188, 255});
+    drawText(m_fontCaption, "directed LoaderThemes' vision.", cx + 194, cy + 375, {158, 168, 188, 255});
 
     // Card 2: Avery / The Smash Hawk (PNID removed, arms-down Mii portrait)
     int c2x = cx + 64 + cardW;

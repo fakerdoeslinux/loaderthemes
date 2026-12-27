@@ -12,8 +12,8 @@
 #endif
 
 static void writeMainLog(const char* msg) {
-    FILE* f = fopen("sd:/wiiu/apps/themeir_boot.log", "w");
-    if (!f) f = fopen("fs:/vol/external01/wiiu/apps/themeir_boot.log", "w");
+    FILE* f = fopen("sd:/wiiu/apps/loaderthemes_boot.log", "w");
+    if (!f) f = fopen("fs:/vol/external01/wiiu/apps/loaderthemes_boot.log", "w");
     if (f) {
         fprintf(f, "%s\n", msg);
         fflush(f);
@@ -44,12 +44,12 @@ static void showFatalErrorScreen(const std::string& err) {
     for (int i = 0; i < 2; ++i) {
         OSScreenClearBufferEx(SCREEN_TV, 0x0A0C1200);
         OSScreenClearBufferEx(SCREEN_DRC, 0x0A0C1200);
-        OSScreenPutFontEx(SCREEN_TV, 2, 2, "Themeir failed to start:");
-        OSScreenPutFontEx(SCREEN_DRC, 2, 2, "Themeir failed to start:");
+        OSScreenPutFontEx(SCREEN_TV, 2, 2, "LoaderThemes failed to start:");
+        OSScreenPutFontEx(SCREEN_DRC, 2, 2, "LoaderThemes failed to start:");
         OSScreenPutFontEx(SCREEN_TV, 2, 4, err.empty() ? "(unknown error)" : err.c_str());
         OSScreenPutFontEx(SCREEN_DRC, 2, 4, err.empty() ? "(unknown error)" : err.c_str());
-        OSScreenPutFontEx(SCREEN_TV, 2, 6, "Check sd:/wiiu/apps/themeir_boot.log");
-        OSScreenPutFontEx(SCREEN_DRC, 2, 6, "Check sd:/wiiu/apps/themeir_boot.log");
+        OSScreenPutFontEx(SCREEN_TV, 2, 6, "Check sd:/wiiu/apps/loaderthemes_boot.log");
+        OSScreenPutFontEx(SCREEN_DRC, 2, 6, "Check sd:/wiiu/apps/loaderthemes_boot.log");
         DCFlushRange(tvBuf, tvSize);
         DCFlushRange(drcBuf, drcSize);
         OSScreenFlipBuffersEx(SCREEN_TV);
@@ -69,7 +69,7 @@ int main(int argc, char* argv[]) {
 
     ThemeManager mgr;
     mgr.init();
-    writeMainLog("[MAIN] Themeir starting (v1.0.1 Wii U fix)");
+    writeMainLog("[MAIN] LoaderThemes starting");
 
     ThemeirUI ui;
     if (ui.init(&mgr)) {

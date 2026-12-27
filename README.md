@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="docs/assets/icon.png" alt="Themeir Logo" width="140" />
+<img src="docs/assets/icon.png" alt="LoaderThemes Logo" width="140" />
 
-# Themeir
+# LoaderThemes
 
-[![Website](https://img.shields.io/badge/Website-fakerdoeslinux.github.io%2Fthemeir-3b82f6?style=for-the-badge)](https://fakerdoeslinux.github.io/themeir/)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-10b981?style=for-the-badge)](https://github.com/fakerdoeslinux/themeir/releases/tag/v1.0.0)
+[![Website](https://img.shields.io/badge/Website-fakerdoeslinux.github.io%2Floaderthemes-3b82f6?style=for-the-badge)](https://fakerdoeslinux.github.io/loaderthemes/)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-10b981?style=for-the-badge)](https://github.com/fakerdoeslinux/loaderthemes/releases/tag/v1.0.0)
 
 <br />
 
-<img src="docs/assets/credits-logos.svg" alt="Google DeepMind | OpenBot" height="56" />
+<img src="docs/assets/google-deepmind-wordmark.svg" alt="Google DeepMind" height="24" />
 
 </div>
 
@@ -36,7 +36,6 @@
 
 ## Credits & Sources
 - **App Built by**: Google DeepMind
-- **OpenBot**: Audited and fixed Wii U input, rendering, SD-card, and crash-safety issues
 - **FAKERH0G**: Creator & SD Theme Curator
 - **Avery / The Smash Hawk**: Custom USB Loader GX Theme Collection
 
@@ -52,4 +51,4 @@ Requires `devkitPPC`, `wut`, `wut-tools` (`wuhbtool`, `elf2rpl`), `wiiu-sdl2`, `
 make -j$(nproc)
 ```
 
-Copy `Themeir.wuhb` to `sd:/wiiu/apps/Themeir.wuhb`.
+Copy `LoaderThemes.wuhb` to `sd:/wiiu/apps/LoaderThemes.wuhb`.
