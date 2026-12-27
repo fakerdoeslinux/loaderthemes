@@ -1,4 +1,38 @@
 (async function () {
+  // Google Light / Dark Theme Toggle
+  const root = document.documentElement;
+  const toggleBtn = document.getElementById('theme-toggle');
+  const toggleIcon = document.getElementById('theme-toggle-icon');
+  const toggleLabel = document.getElementById('theme-toggle-label');
+  const dmLogos = document.querySelectorAll('.dm-swap');
+
+  function applyTheme(mode) {
+    root.setAttribute('data-theme', mode);
+    try { localStorage.setItem('themeir-site-theme', mode); } catch (_) {}
+    if (mode === 'dark') {
+      toggleIcon.innerHTML = '&#9728;';
+      toggleLabel.textContent = 'Light';
+      dmLogos.forEach(img => { img.src = img.dataset.darkSrc; });
+    } else {
+      toggleIcon.innerHTML = '&#9789;';
+      toggleLabel.textContent = 'Dark';
+      dmLogos.forEach(img => { img.src = img.dataset.lightSrc; });
+    }
+  }
+
+  let saved = null;
+  try { saved = localStorage.getItem('themeir-site-theme'); } catch (_) {}
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const cur = root.getAttribute('data-theme') || 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  // Load Bundled Themes Catalog
   const res = await fetch('themes.json');
   const themes = await res.json();
 
@@ -41,7 +75,7 @@
           <div class="theme-card-body">
             <h3>${t.title}</h3>
             <p>by ${t.author} &bull; v${t.version}</p>
-            <p style="margin-top:4px;font-size:0.76rem;color:#2563eb;font-weight:500;">${t.source || "Avery's Drive"}</p>
+            <p style="margin-top:4px;font-size:0.76rem;color:var(--accent-blue);font-weight:500;">${t.source || "Avery's Drive"}</p>
           </div>
         `;
         grid.appendChild(card);

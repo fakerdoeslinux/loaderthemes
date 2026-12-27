@@ -25,6 +25,10 @@
         <a href="#features">Features</a>
         <a href="#themes">Themes</a>
         <a href="#credits">Credits</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Switch Light / Dark theme">
+          <span id="theme-toggle-icon">&#9789;</span>
+          <span id="theme-toggle-label">Dark</span>
+        </button>
         <a href="#install" class="nav-cta">Get Themeir</a>
       </nav>
     </div>
@@ -130,7 +134,7 @@
 
       <div class="glass-card deepmind-banner">
         <div class="deepmind-row">
-          <img src="assets/google-deepmind-wordmark-light.svg" alt="Google DeepMind" class="deepmind-logo" />
+          <img src="assets/google-deepmind-wordmark-light.svg" data-light-src="assets/google-deepmind-wordmark-light.svg" data-dark-src="assets/google-deepmind-wordmark.svg" alt="Google DeepMind" class="deepmind-logo dm-swap" />
           <div>
             <span class="pill-tag">Application Engineering &amp; UI</span>
             <p>Crafted with a black-gradient Apple &amp; Google inspired interface, Inter typography, Themiify/UTheme-style visual cards, and native Wii U SDL2 rendering.</p>
@@ -186,7 +190,7 @@
   </main>
 
   <footer class="footer">
-    <img src="assets/google-deepmind-wordmark-light.svg" alt="Google DeepMind" class="footer-dm-logo" />
+    <img src="assets/google-deepmind-wordmark-light.svg" data-light-src="assets/google-deepmind-wordmark-light.svg" data-dark-src="assets/google-deepmind-wordmark.svg" alt="Google DeepMind" class="footer-dm-logo dm-swap" />
     <p>Themeir &bull; Open-Source Wii U Homebrew &bull; Built with Google DeepMind for FAKERH0G &amp; Avery</p>
   </footer>
 
