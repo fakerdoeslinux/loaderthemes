@@ -1,6 +1,5 @@
 # Themeir
 
-A sleek, Google & Apple-inspired **USB Loader GX** theme manager for **Wii U (Aroma)**.
 
 ![Themeir Icon](docs/assets/icon.png)
 
