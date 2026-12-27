@@ -1,10 +1,14 @@
 #include "theme_manager.hpp"
 #include "ui.hpp"
+#include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #ifdef __WIIU__
+#include <coreinit/cache.h>
 #include <coreinit/screen.h>
 #include <coreinit/thread.h>
 #include <coreinit/time.h>
+#include <malloc.h>
 #endif
 
 static void writeMainLog(const char* msg) {
@@ -20,29 +24,42 @@ static void writeMainLog(const char* msg) {
 #ifdef __WIIU__
 static void showFatalErrorScreen(const std::string& err) {
     OSScreenInit();
+
     size_t tvSize  = OSScreenGetBufferSizeEx(SCREEN_TV);
     size_t drcSize = OSScreenGetBufferSizeEx(SCREEN_DRC);
-    void* tvBuf  = (void*)0xF4000000;
-    void* drcBuf = (void*)(0xF4000000 + tvSize);
-    (void)drcSize;
+    uint8_t* buf = (uint8_t*)memalign(0x100, tvSize + drcSize);
+    if (!buf) {
+        OSScreenShutdown();
+        return;
+    }
+
+    void* tvBuf  = buf;
+    void* drcBuf = buf + tvSize;
+
     OSScreenSetBufferEx(SCREEN_TV, tvBuf);
     OSScreenSetBufferEx(SCREEN_DRC, drcBuf);
     OSScreenEnableEx(SCREEN_TV, 1);
     OSScreenEnableEx(SCREEN_DRC, 1);
 
-    OSScreenClearBufferEx(SCREEN_TV, 0x0A0C1200);
-    OSScreenClearBufferEx(SCREEN_DRC, 0x0A0C1200);
-    OSScreenPutFontEx(SCREEN_TV, 2, 2, "Themeir failed to start:");
-    OSScreenPutFontEx(SCREEN_DRC, 2, 2, "Themeir failed to start:");
-    OSScreenPutFontEx(SCREEN_TV, 2, 4, err.c_str());
-    OSScreenPutFontEx(SCREEN_DRC, 2, 4, err.c_str());
-    OSScreenPutFontEx(SCREEN_TV, 2, 6, "Check sd:/wiiu/apps/themeir_boot.log");
-    OSScreenPutFontEx(SCREEN_DRC, 2, 6, "Check sd:/wiiu/apps/themeir_boot.log");
-    OSScreenFlipBuffersEx(SCREEN_TV);
-    OSScreenFlipBuffersEx(SCREEN_DRC);
+    for (int i = 0; i < 2; ++i) {
+        OSScreenClearBufferEx(SCREEN_TV, 0x0A0C1200);
+        OSScreenClearBufferEx(SCREEN_DRC, 0x0A0C1200);
+        OSScreenPutFontEx(SCREEN_TV, 2, 2, "Themeir failed to start:");
+        OSScreenPutFontEx(SCREEN_DRC, 2, 2, "Themeir failed to start:");
+        OSScreenPutFontEx(SCREEN_TV, 2, 4, err.empty() ? "(unknown error)" : err.c_str());
+        OSScreenPutFontEx(SCREEN_DRC, 2, 4, err.empty() ? "(unknown error)" : err.c_str());
+        OSScreenPutFontEx(SCREEN_TV, 2, 6, "Check sd:/wiiu/apps/themeir_boot.log");
+        OSScreenPutFontEx(SCREEN_DRC, 2, 6, "Check sd:/wiiu/apps/themeir_boot.log");
+        DCFlushRange(tvBuf, tvSize);
+        DCFlushRange(drcBuf, drcSize);
+        OSScreenFlipBuffersEx(SCREEN_TV);
+        OSScreenFlipBuffersEx(SCREEN_DRC);
+    }
 
     OSSleepTicks(OSSecondsToTicks(6));
+
     OSScreenShutdown();
+    free(buf);
 }
 #endif
 

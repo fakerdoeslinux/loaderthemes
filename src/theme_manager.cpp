@@ -31,12 +31,22 @@ static std::string trim(const std::string& s) {
     return s.substr(a, b - a + 1);
 }
 
+static bool isSafeFileName(const std::string& name) {
+    if (name.empty() || name == "." || name == "..") return false;
+    if (name.find('/') != std::string::npos) return false;
+    if (name.find('\\') != std::string::npos) return false;
+    if (name.find(':') != std::string::npos) return false;
+    return true;
+}
+
 bool ThemeManager::init() {
     if (WHBMountSdCard()) {
         const char* mp = WHBGetSdCardMountPath();
         if (mp && mp[0]) {
             m_sdRoot = mp;
+            while (m_sdRoot.size() > 1 && m_sdRoot.back() == '/') m_sdRoot.pop_back();
             m_sdMounted = true;
+            m_whbMounted = true;
         }
     }
     if (!m_sdMounted) {
@@ -74,10 +84,11 @@ bool ThemeManager::init() {
 }
 
 void ThemeManager::shutdown() {
-    if (m_sdMounted) {
+    if (m_whbMounted) {
         WHBUnmountSdCard();
-        m_sdMounted = false;
+        m_whbMounted = false;
     }
+    m_sdMounted = false;
 }
 
 void ThemeManager::refreshAll() {
@@ -114,6 +125,7 @@ void ThemeManager::loadCatalog() {
 
     std::string line;
     while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
         std::vector<std::string> cols;
         std::stringstream ss(line);
@@ -215,43 +227,82 @@ void ThemeManager::syncStatusFlags() {
 }
 
 bool ThemeManager::ensureDirRecursive(const std::string& path) {
-    if (path.empty() || dirExists(path)) return true;
+    if (path.empty()) return false;
+    if (dirExists(path)) return true;
+
     std::string cur;
+    cur.reserve(path.size());
     for (size_t i = 0; i < path.size(); ++i) {
         cur += path[i];
-        if (path[i] == '/' && i > 0) {
-            if (cur == "sd:/" || cur == "fs:/" || cur == "fs:/vol/") continue;
-            if (!dirExists(cur)) {
-                mkdir(cur.c_str(), 0777);
+        const bool isSlash = (path[i] == '/');
+        const bool isLast = (i + 1 == path.size());
+        if (!isSlash && !isLast) continue;
+        if (cur.empty()) continue;
+
+        // Skip root-like prefixes.
+        if (cur == "sd:/" || cur == "fs:/" || cur == "fs:/vol/" || cur == "/") continue;
+        // Also skip device prefixes without trailing content handled later.
+        if (cur.back() == '/' && (cur == "sd:/" || cur == "fs:/vol/external01/")) continue;
+
+        std::string part = cur;
+        if (part.size() > 1 && part.back() == '/') part.pop_back();
+        if (part.empty() || part == "sd:" || part == "fs:" || part == "fs:/vol") continue;
+
+        if (!dirExists(part)) {
+            if (mkdir(part.c_str(), 0777) != 0 && !dirExists(part)) {
+                return false;
             }
         }
     }
-    if (!dirExists(path)) {
-        return mkdir(path.c_str(), 0777) == 0 || dirExists(path);
-    }
-    return true;
+    return dirExists(path) || (mkdir(path.c_str(), 0777) == 0) || dirExists(path);
 }
 
 bool ThemeManager::copyFile(const std::string& src, const std::string& dst) {
     FILE* in = fopen(src.c_str(), "rb");
     if (!in) return false;
-    FILE* out = fopen(dst.c_str(), "wb");
+
+    // Write to a temp file then rename to avoid leaving a truncated theme file on failure.
+    std::string tmp = dst + ".tmp";
+    FILE* out = fopen(tmp.c_str(), "wb");
     if (!out) {
         fclose(in);
         return false;
     }
+
     char buf[16384];
-    size_t n;
     bool ok = true;
-    while ((n = fread(buf, 1, sizeof(buf), in)) > 0) {
-        if (fwrite(buf, 1, n, out) != n) {
-            ok = false;
+    while (true) {
+        size_t n = fread(buf, 1, sizeof(buf), in);
+        if (n > 0) {
+            if (fwrite(buf, 1, n, out) != n) {
+                ok = false;
+                break;
+            }
+        }
+        if (n < sizeof(buf)) {
+            if (ferror(in)) ok = false;
             break;
         }
     }
+
+    if (ferror(in)) ok = false;
+    // Flush stdio buffers and check close result to catch SD write errors.
+    if (fflush(out) != 0) ok = false;
+    if (fclose(out) != 0) ok = false;
     fclose(in);
-    fclose(out);
-    return ok;
+
+    if (!ok) {
+        std::remove(tmp.c_str());
+        return false;
+    }
+
+    std::remove(dst.c_str()); // allow rename on targets that don't overwrite
+    if (std::rename(tmp.c_str(), dst.c_str()) != 0) {
+        // Fallback: try non-atomic copy already done? no, so fail cleanly.
+        std::remove(tmp.c_str());
+        return false;
+    }
+    return true;
 }
 
 int ThemeManager::countFilesInDir(const std::string& dir) {
@@ -276,13 +327,25 @@ bool ThemeManager::installTheme(const ThemeEntry& theme, bool activateAfter,
         outError = "SD card is not mounted.";
         return false;
     }
+    if (!isSafeFileName(theme.themFile) || !isSafeFileName(theme.imageFolder)) {
+        outError = "Theme entry has an unsafe file/folder name.";
+        return false;
+    }
 
-    ensureDirRecursive(m_themeDir);
-    std::string srcThem = m_contentRoot + "/themes/" + theme.themFile;
-    std::string dstThem = m_themeDir + "/" + theme.themFile;
+    if (!ensureDirRecursive(m_themeDir)) {
+        outError = "Failed to create theme directory on SD card.";
+        return false;
+    }
 
-    std::string srcDir = m_contentRoot + "/themes/" + theme.imageFolder;
-    std::string dstDir = m_themeDir + "/" + theme.imageFolder;
+    const std::string srcThem = m_contentRoot + "/themes/" + theme.themFile;
+    const std::string dstThem = m_themeDir + "/" + theme.themFile;
+    const std::string srcDir  = m_contentRoot + "/themes/" + theme.imageFolder;
+    const std::string dstDir  = m_themeDir + "/" + theme.imageFolder;
+
+    if (!fileExists(srcThem)) {
+        outError = "Bundled theme file is missing: " + theme.themFile;
+        return false;
+    }
 
     int total = 1 + countFilesInDir(srcDir);
     int done = 0;
@@ -293,27 +356,37 @@ bool ThemeManager::installTheme(const ThemeEntry& theme, bool activateAfter,
         return false;
     }
     done++;
+    if (progressCb) progressCb(done, total, "Copied " + theme.themFile);
 
     if (dirExists(srcDir)) {
-        ensureDirRecursive(dstDir);
-        DIR* d = opendir(srcDir.c_str());
-        if (d) {
-            struct dirent* ent;
-            while ((ent = readdir(d)) != nullptr) {
-                std::string n = ent->d_name;
-                if (n == "." || n == "..") continue;
-                std::string s = srcDir + "/" + n;
-                std::string dt = dstDir + "/" + n;
-                if (fileExists(s)) {
-                    copyFile(s, dt);
-                    done++;
-                    if (progressCb && (done % 5 == 0 || done == total)) {
-                        progressCb(done, total, "Installing " + theme.title + " (" + std::to_string(done) + "/" + std::to_string(total) + ")");
-                    }
-                }
-            }
-            closedir(d);
+        if (!ensureDirRecursive(dstDir)) {
+            outError = "Failed to create theme image folder on SD card.";
+            return false;
         }
+        DIR* d = opendir(srcDir.c_str());
+        if (!d) {
+            outError = "Failed to open bundled theme folder: " + theme.imageFolder;
+            return false;
+        }
+        struct dirent* ent;
+        while ((ent = readdir(d)) != nullptr) {
+            std::string n = ent->d_name;
+            if (n == "." || n == "..") continue;
+            if (!isSafeFileName(n)) continue;
+            std::string s = srcDir + "/" + n;
+            std::string dt = dstDir + "/" + n;
+            if (!fileExists(s)) continue; // skip subdirs/symlinks
+            if (!copyFile(s, dt)) {
+                closedir(d);
+                outError = "Failed to copy " + n;
+                return false;
+            }
+            done++;
+            if (progressCb && (done % 5 == 0 || done == total)) {
+                progressCb(done, total, "Installing " + theme.title + " (" + std::to_string(done) + "/" + std::to_string(total) + ")");
+            }
+        }
+        closedir(d);
     }
 
     if (activateAfter) {
@@ -331,8 +404,16 @@ bool ThemeManager::activateTheme(const std::string& themFile, std::string& outEr
         outError = "SD card is not mounted.";
         return false;
     }
+    if (!isSafeFileName(themFile)) {
+        outError = "Invalid theme file name.";
+        return false;
+    }
 
-    ensureDirRecursive(m_sdRoot + "/apps/usbloader_gx");
+    const std::string cfgDir = m_sdRoot + "/apps/usbloader_gx";
+    if (!ensureDirRecursive(cfgDir)) {
+        outError = "Failed to create USB Loader GX config folder.";
+        return false;
+    }
 
     std::vector<std::string> lines;
     bool foundTheme = false;
@@ -340,6 +421,10 @@ bool ThemeManager::activateTheme(const std::string& themFile, std::string& outEr
 
     if (fileExists(m_cfgPath)) {
         std::ifstream in(m_cfgPath);
+        if (!in.is_open()) {
+            outError = "Could not read existing GXGlobal.cfg";
+            return false;
+        }
         std::string line;
         while (std::getline(in, line)) {
             // Strip trailing \r if any
@@ -368,15 +453,42 @@ bool ThemeManager::activateTheme(const std::string& themFile, std::string& outEr
         lines.push_back("theme = sd:/apps/usbloader_gx/theme/" + themFile);
     }
 
-    std::ofstream out(m_cfgPath, std::ios::trunc);
-    if (!out.is_open()) {
-        outError = "Could not write GXGlobal.cfg";
-        return false;
+    // Write atomically to avoid truncating/corrupting GXGlobal.cfg on failure.
+    const std::string tmpPath = m_cfgPath + ".tmp";
+    {
+        std::ofstream out(tmpPath, std::ios::trunc | std::ios::binary);
+        if (!out.is_open()) {
+            outError = "Could not write GXGlobal.cfg";
+            return false;
+        }
+        for (const auto& l : lines) {
+            out << l << "\n";
+            if (!out.good()) {
+                out.close();
+                std::remove(tmpPath.c_str());
+                outError = "Failed while writing GXGlobal.cfg";
+                return false;
+            }
+        }
+        out.flush();
+        if (!out.good()) {
+            out.close();
+            std::remove(tmpPath.c_str());
+            outError = "Failed to flush GXGlobal.cfg";
+            return false;
+        }
+        out.close();
     }
-    for (const auto& l : lines) {
-        out << l << "\n";
+
+    if (std::rename(tmpPath.c_str(), m_cfgPath.c_str()) != 0) {
+        // Some SD filesystems refuse rename over an existing file; retry after remove.
+        std::remove(m_cfgPath.c_str());
+        if (std::rename(tmpPath.c_str(), m_cfgPath.c_str()) != 0) {
+            std::remove(tmpPath.c_str());
+            outError = "Failed to replace GXGlobal.cfg";
+            return false;
+        }
     }
-    out.close();
 
     refreshAll();
     return true;

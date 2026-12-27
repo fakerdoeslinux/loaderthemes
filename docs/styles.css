@@ -629,8 +629,21 @@ code {
   flex-wrap: wrap;
 }
 
+.partner-logos {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+
 .deepmind-logo {
   height: 36px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.openbot-logo {
+  height: 40px;
   width: auto;
   flex-shrink: 0;
 }
@@ -740,11 +753,25 @@ code {
   font-size: 0.85rem;
 }
 
+.footer-partner-logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
 .footer-dm-logo {
   height: 22px;
   width: auto;
   opacity: 0.9;
-  margin-bottom: 12px;
+}
+
+.footer-openbot-logo {
+  height: 26px;
+  width: auto;
+  opacity: 0.95;
 }
 
 @media (max-width: 780px) {

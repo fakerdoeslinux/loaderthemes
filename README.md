@@ -9,7 +9,10 @@
 
 <br />
 
-<img src="docs/assets/google-deepmind-wordmark.svg" alt="Google DeepMind" height="24" />
+<div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;">
+  <img src="docs/assets/google-deepmind-wordmark.svg" alt="Google DeepMind" height="24" />
+  <img src="docs/assets/openbot-logo-lilac-dark.svg" alt="OpenBot" height="26" />
+</div>
 
 </div>
 
@@ -36,6 +39,7 @@
 
 ## Credits & Sources
 - **App Built by**: Google DeepMind
+- **OpenBot**: Audited and fixed Wii U input, rendering, SD-card, and crash-safety issues
 - **FAKERH0G**: Creator & SD Theme Curator
 - **Avery / The Smash Hawk**: Custom USB Loader GX Theme Collection
 

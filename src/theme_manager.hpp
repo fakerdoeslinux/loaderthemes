@@ -44,6 +44,7 @@ private:
     std::string m_cfgPath;
     std::string m_activeThemFile;
     bool m_sdMounted = false;
+    bool m_whbMounted = false;
 
     std::vector<ThemeEntry> m_catalog;
     std::vector<ThemeEntry> m_installed;

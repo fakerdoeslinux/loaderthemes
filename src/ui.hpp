@@ -41,10 +41,12 @@ private:
     SDL_Texture* m_miiFakerTex = nullptr;
     SDL_Texture* m_miiAveryTex = nullptr;
     SDL_Texture* m_deepmindTex = nullptr;
+    SDL_Texture* m_openbotTex = nullptr;
 
     // Texture caches for 60 FPS rendering on Wii U
     std::unordered_map<std::string, SDL_Texture*> m_thumbCache;
     std::unordered_map<std::string, CachedText> m_textCache;
+    std::unordered_map<std::string, SDL_Texture*> m_roundCache;
 
     bool m_running = true;
     bool m_showWelcome = true;
@@ -83,8 +85,12 @@ private:
     void renderToast();
 
     SDL_Texture* getThumbTexture(const std::string& path);
-    void drawText(TTF_Font* font, const std::string& text, int x, int y, SDL_Color col, int maxW = 0, bool centerX = false);
+    void drawText(TTF_Font* font, const std::string& text, int x, int y, SDL_Color col, int maxW = 0, bool centerX = false, bool cache = true);
+    void drawTextUncached(TTF_Font* font, const std::string& text, int x, int y, SDL_Color col, int maxW = 0, bool centerX = false);
     void drawGlassCard(int x, int y, int w, int h, int rad, SDL_Color fill, SDL_Color border);
     void drawPill(int x, int y, int w, int h, SDL_Color fill, SDL_Color border);
+    SDL_Texture* getRoundedTexture(int w, int h, int rad, SDL_Color fill, SDL_Color border);
+    void clearRoundCache();
     void showToast(const std::string& msg, bool isError = false);
+    void clearThumbCache();
 };
