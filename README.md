@@ -10,6 +10,8 @@
 <br />
 
 <img src="docs/assets/google-deepmind-wordmark.svg" alt="Google DeepMind" height="24" />
+&nbsp;&nbsp;&nbsp;&nbsp;
+<img src="docs/assets/openbot-logo-lilac-light.svg" alt="OpenBot" height="24" />
 
 </div>
 
@@ -36,6 +38,7 @@
 
 ## Credits & Sources
 - **App Built by**: Google DeepMind
+- **Bug Fixes & Audit**: OpenBot
 - **FAKERH0G**: Creator & SD Theme Curator
 - **Avery / The Smash Hawk**: Custom USB Loader GX Theme Collection
 
