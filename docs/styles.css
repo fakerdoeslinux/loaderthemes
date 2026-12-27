@@ -509,10 +509,30 @@ code {
 
 /* Credits */
 .deepmind-banner {
-  padding: 26px 30px;
+  padding: 28px 32px;
   margin-bottom: 20px;
   border-color: rgba(59, 130, 246, 0.35);
-  background: linear-gradient(135deg, rgba(30, 41, 68, 0.65), rgba(18, 21, 30, 0.85));
+  background: linear-gradient(135deg, rgba(26, 35, 58, 0.72), rgba(14, 17, 25, 0.90));
+}
+
+.deepmind-row {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.deepmind-logo {
+  height: 36px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.footer-dm-logo {
+  height: 22px;
+  width: auto;
+  opacity: 0.85;
+  margin-bottom: 12px;
 }
 
 .pill-tag {

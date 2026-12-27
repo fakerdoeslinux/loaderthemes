@@ -61,6 +61,7 @@ bool ThemeirUI::init(ThemeManager* mgr) {
     m_iconTex     = loadTex(m_renderer, cr + "/images/app_icon.png");
     m_miiFakerTex = loadTex(m_renderer, cr + "/images/mii_fakerhog.png");
     m_miiAveryTex = loadTex(m_renderer, cr + "/images/mii_avery.png");
+    m_deepmindTex = loadTex(m_renderer, cr + "/images/deepmind_logo.png");
 
     return true;
 }
@@ -75,6 +76,7 @@ void ThemeirUI::shutdown() {
     if (m_iconTex) SDL_DestroyTexture(m_iconTex);
     if (m_miiFakerTex) SDL_DestroyTexture(m_miiFakerTex);
     if (m_miiAveryTex) SDL_DestroyTexture(m_miiAveryTex);
+    if (m_deepmindTex) SDL_DestroyTexture(m_deepmindTex);
 
     if (m_fontTitle) TTF_CloseFont(m_fontTitle);
     if (m_fontHeading) TTF_CloseFont(m_fontHeading);
@@ -357,13 +359,17 @@ void ThemeirUI::renderSidebar() {
     }
 
     // Bottom active theme status card
-    drawGlassCard(18, SCREEN_H - 132, SIDEBAR_W - 36, 110, 14, {20, 24, 34, 235}, {56, 189, 248, 65});
-    drawText(m_fontCaption, "ACTIVE THEME", 32, SCREEN_H - 118, {56, 189, 248, 255});
+    drawGlassCard(18, SCREEN_H - 156, SIDEBAR_W - 36, 108, 14, {20, 24, 34, 235}, {56, 189, 248, 65});
+    drawText(m_fontCaption, "ACTIVE THEME", 32, SCREEN_H - 142, {56, 189, 248, 255});
     std::string act = m_mgr->activeThemFile().empty() ? "None" : m_mgr->activeThemFile();
     if (act.size() > 19) act = act.substr(0, 16) + "...";
-    drawText(m_fontBody, act, 32, SCREEN_H - 96, {245, 247, 252, 255});
-    drawText(m_fontCaption, "sd:/apps/usbloader_gx/", 32, SCREEN_H - 64, {126, 136, 156, 255});
-    drawText(m_fontCaption, "theme/", 32, SCREEN_H - 46, {126, 136, 156, 255});
+    drawText(m_fontBody, act, 32, SCREEN_H - 120, {245, 247, 252, 255});
+    drawText(m_fontCaption, "sd:/apps/usbloader_gx/", 32, SCREEN_H - 90, {126, 136, 156, 255});
+    drawText(m_fontCaption, "theme/", 32, SCREEN_H - 72, {126, 136, 156, 255});
+    if (m_deepmindTex) {
+        SDL_Rect dmSide{ 39, SCREEN_H - 36, 146, 20 };
+        SDL_RenderCopy(m_renderer, m_deepmindTex, nullptr, &dmSide);
+    }
 }
 
 void ThemeirUI::renderCardGrid(const std::vector<ThemeEntry>& list, int& idx, int& scrollRow, bool isStore) {
@@ -494,10 +500,17 @@ void ThemeirUI::renderCreditsView(bool isModal) {
     drawText(m_fontTitle, "Welcome to Themeir", cx + 134, cy + 38, {248, 250, 255, 255});
     drawText(m_fontBody, "USB Loader GX Theme Manager for Wii U (Aroma)", cx + 134, cy + 74, {158, 168, 188, 255});
 
-    drawGlassCard(cx + 44, cy + 126, cw - 88, 66, 16, {28, 34, 50, 230}, {59, 130, 246, 110});
-    drawText(m_fontHeading, "App Built by Google DeepMind", cx + 70, cy + 138, {147, 197, 253, 255});
-    drawText(m_fontCaption, "Dark-gradient interface inspired by Themiify, UTheme, Apple, and Google design.",
-             cx + 70, cy + 165, {185, 195, 215, 255});
+    drawGlassCard(cx + 44, cy + 124, cw - 88, 76, 16, {24, 30, 44, 240}, {59, 130, 246, 120});
+    if (m_deepmindTex) {
+        SDL_Rect dm{ cx + 70, cy + 140, 232, 32 };
+        SDL_RenderCopy(m_renderer, m_deepmindTex, nullptr, &dm);
+        drawText(m_fontCaption, "App Engineering & Design  •  Dark-gradient Apple, Google, Themiify & UTheme inspired UI",
+                 cx + 324, cy + 150, {180, 192, 212, 255});
+    } else {
+        drawText(m_fontHeading, "App Built by Google DeepMind", cx + 70, cy + 138, {147, 197, 253, 255});
+        drawText(m_fontCaption, "Dark-gradient interface inspired by Themiify, UTheme, Apple, and Google design.",
+                 cx + 70, cy + 165, {185, 195, 215, 255});
+    }
 
     drawText(m_fontHeading, "Theme Curators & Contributors", cx + 44, cy + 214, {238, 242, 250, 255});
 

@@ -32,6 +32,7 @@ private:
     SDL_Texture* m_iconTex = nullptr;
     SDL_Texture* m_miiFakerTex = nullptr;
     SDL_Texture* m_miiAveryTex = nullptr;
+    SDL_Texture* m_deepmindTex = nullptr;
 
     // Texture cache for visual card grid previews (Themiify / UTheme style)
     std::unordered_map<std::string, SDL_Texture*> m_thumbCache;
