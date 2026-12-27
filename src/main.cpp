@@ -71,7 +71,7 @@ int main(int argc, char* argv[]) {
     mgr.init();
     writeMainLog("[MAIN] LoaderThemes starting");
 
-    ThemeirUI ui;
+    LoaderThemesUI ui;
     if (ui.init(&mgr)) {
         ui.run();
     } else {

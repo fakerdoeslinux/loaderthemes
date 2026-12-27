@@ -1,5 +1,41 @@
 [
   {
+    "title": "Accurate Wii Menu",
+    "author": "jw",
+    "version": "1.2",
+    "themFile": "AccurateWiiMenu.them",
+    "folder": "Accurate Wii Menu",
+    "preview": "",
+    "source": "gbatemp.net/download/accurate-wii-menu-usbloader-gx-theme.38994"
+  },
+  {
+    "title": "Accurate Wii Menu Widescreen",
+    "author": "jw",
+    "version": "1.2",
+    "themFile": "AccurateWiiMenuWidescreen.them",
+    "folder": "Accurate Wii Menu Widescreen",
+    "preview": "",
+    "source": "gbatemp.net/download/accurate-wii-menu-usbloader-gx-theme.38994"
+  },
+  {
+    "title": "Default-Dark Circles",
+    "author": "Chill Bit Arcade",
+    "version": "v1.1",
+    "themFile": "Dark_bg.them",
+    "folder": "Dark_bg",
+    "preview": "",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-v2-default-dark.39412"
+  },
+  {
+    "title": "Default-Dark Simple",
+    "author": "Chill Bit Arcade",
+    "version": "v1.1",
+    "themFile": "Dark_def.them",
+    "folder": "Dark_def",
+    "preview": "",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-v2-default-dark.39412"
+  },
+  {
     "title": "Dark Clarity v2",
     "author": "Grhum909",
     "version": "3",
@@ -7,6 +43,33 @@
     "folder": "Dark Clarity v2",
     "preview": "assets/previews/Dark_Clarity_v2.png",
     "source": "Avery's Drive (drive.google.com)"
+  },
+  {
+    "title": "FrutigerAero Bubbles",
+    "author": "softmodderpr",
+    "version": "v2.8",
+    "themFile": "FrutigerAero_bg.them",
+    "folder": "FrutigerAero_bg",
+    "preview": "assets/previews/FrutigerAero_bg.png",
+    "source": "gbatemp.net/download/frutiger-aero.40099"
+  },
+  {
+    "title": "FrutigerAero Sky",
+    "author": "softmodderpr",
+    "version": "v2.8",
+    "themFile": "FrutigerAero_def.them",
+    "folder": "FrutigerAero_def",
+    "preview": "assets/previews/FrutigerAero_def.png",
+    "source": "gbatemp.net/download/frutiger-aero.40099"
+  },
+  {
+    "title": "Kentucky Wildcats",
+    "author": "Griffballchamp",
+    "version": "1",
+    "themFile": "KentuckyWildcats.them",
+    "folder": "Kentucky Wildcats",
+    "preview": "",
+    "source": "gbatemp.net/download/usb-loader-gx-theme-kentucky-wildcats.36062"
   },
   {
     "title": "Material Light",
@@ -45,6 +108,33 @@
     "source": "gbatemp.net/download/umbra-gx-a-usb-loader-gx-theme.38975"
   },
   {
+    "title": "VanillaX",
+    "author": "IanMoises",
+    "version": "2",
+    "themFile": "VanillaX.them",
+    "folder": "VanillaX",
+    "preview": "assets/previews/VanillaX.png",
+    "source": "gbatemp.net/download/usb-loader-gx-theme-vanillax.39151"
+  },
+  {
+    "title": "VanillaX 1.0",
+    "author": "IanMoises",
+    "version": "2",
+    "themFile": "VanillaX10.them",
+    "folder": "VanillaX10",
+    "preview": "assets/previews/VanillaX10.png",
+    "source": "gbatemp.net/download/usb-loader-gx-theme-vanillax.39151"
+  },
+  {
+    "title": "VanillaX 1.0 Japanese",
+    "author": "IanMoises",
+    "version": "2",
+    "themFile": "VanillaX10jp.them",
+    "folder": "VanillaX10jpn",
+    "preview": "",
+    "source": "gbatemp.net/download/usb-loader-gx-theme-vanillax.39151"
+  },
+  {
     "title": "Wiiverse",
     "author": "Miguel Angel",
     "version": "1",
@@ -81,6 +171,33 @@
     "source": "gbatemp.net/download/wii-usb-loader-gx-theme-animal-crossing.38953"
   },
   {
+    "title": "Arc",
+    "author": "bandithedoge",
+    "version": "1",
+    "themFile": "arc.them",
+    "folder": "arc",
+    "preview": "assets/previews/arc.png",
+    "source": "gbatemp.net/download/usb-loader-gx-theme-arc.35867"
+  },
+  {
+    "title": "CRT TV GX v40",
+    "author": "_Kin_",
+    "version": "10",
+    "themFile": "crt_tv_gx-v40.them",
+    "folder": "CRT_TV_GX-v40",
+    "preview": "",
+    "source": "nintendomos.blogspot.com/2019/04/colecao-temas-para-usb-loader-gx.html"
+  },
+  {
+    "title": "Dark",
+    "author": "Kirbeast",
+    "version": "1.0",
+    "themFile": "dark_kirbeast.them",
+    "folder": "dark",
+    "preview": "",
+    "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
+  },
+  {
     "title": "Dark City (GX 4.0)",
     "author": "Community",
     "version": "Example",
@@ -88,6 +205,78 @@
     "folder": "Example",
     "preview": "assets/previews/Example.png",
     "source": "archive.org/details/darkcity_202506"
+  },
+  {
+    "title": "Dark Green",
+    "author": "Kirbeast",
+    "version": "1.0",
+    "themFile": "darkgreen_kirbeast.them",
+    "folder": "darkgreen",
+    "preview": "",
+    "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
+  },
+  {
+    "title": "Material OS - Dark",
+    "author": "nully",
+    "version": "1",
+    "themFile": "darkmaterial-os.them",
+    "folder": "darkmaterial-os",
+    "preview": "assets/previews/darkmaterial-os.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-material-os-dark.38855"
+  },
+  {
+    "title": "Dark Orange",
+    "author": "Kirbeast",
+    "version": "1.0",
+    "themFile": "darkorange_kirbeast.them",
+    "folder": "darkorange",
+    "preview": "",
+    "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
+  },
+  {
+    "title": "Dark Pink",
+    "author": "Kirbeast",
+    "version": "1.0",
+    "themFile": "darkpink_kirbeast.them",
+    "folder": "darkpink",
+    "preview": "",
+    "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
+  },
+  {
+    "title": "Dark Purple",
+    "author": "Kirbeast",
+    "version": "1.0",
+    "themFile": "darkpurple_kirbeast.them",
+    "folder": "darkpurple",
+    "preview": "",
+    "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
+  },
+  {
+    "title": "Dark Red",
+    "author": "Kirbeast",
+    "version": "1.0",
+    "themFile": "darkred_kirbeast.them",
+    "folder": "darkred",
+    "preview": "",
+    "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
+  },
+  {
+    "title": "Dark White",
+    "author": "Kirbeast",
+    "version": "1.0",
+    "themFile": "darkwhite_kirbeast.them",
+    "folder": "darkwhite",
+    "preview": "",
+    "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
+  },
+  {
+    "title": "Dark Yellow",
+    "author": "Kirbeast",
+    "version": "1.0",
+    "themFile": "darkyellow_kirbeast.them",
+    "folder": "darkyellow",
+    "preview": "",
+    "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
   },
   {
     "title": "default",
@@ -99,6 +288,51 @@
     "source": "Avery's Drive (drive.google.com)"
   },
   {
+    "title": "Novo Padr\u00e3o",
+    "author": "SpiffyWii",
+    "version": "1.5",
+    "themFile": "default_new.them",
+    "folder": "default_new",
+    "preview": "assets/previews/default_new.png",
+    "source": "nintendomos.blogspot.com/2019/04/colecao-temas-para-usb-loader-gx.html"
+  },
+  {
+    "title": "Default+",
+    "author": "nully",
+    "version": "1.1",
+    "themFile": "defaultplus.them",
+    "folder": "defaultplus",
+    "preview": "assets/previews/defaultplus.png",
+    "source": "gbatemp.net/download/usb-loader-gx-theme-default.38876"
+  },
+  {
+    "title": "Default+ Dark",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "defaultplusdark.them",
+    "folder": "defaultplusdark",
+    "preview": "assets/previews/defaultplusdark.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-default-dark.38943"
+  },
+  {
+    "title": "Default+ Simple",
+    "author": "nully",
+    "version": "1.1",
+    "themFile": "defaultplussimple.them",
+    "folder": "defaultplussimple",
+    "preview": "assets/previews/defaultplussimple.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-default-simple.38995"
+  },
+  {
+    "title": "Flat UI Colors",
+    "author": "nully",
+    "version": "1",
+    "themFile": "flatcolors-1.them",
+    "folder": "flatcolors-1",
+    "preview": "assets/previews/flatcolors-1.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-flat-ui-colors.38854"
+  },
+  {
     "title": "Gamecube",
     "author": "George",
     "version": "1.0",
@@ -106,6 +340,51 @@
     "folder": "gamecube",
     "preview": "assets/previews/gamecube.png",
     "source": "Avery's Drive (drive.google.com)"
+  },
+  {
+    "title": "Interface Moderna",
+    "author": "Grhum909",
+    "version": "2.0",
+    "themFile": "interface_moderna.them",
+    "folder": "interface_moderna",
+    "preview": "assets/previews/interface_moderna.png",
+    "source": "nintendomos.blogspot.com/2019/04/colecao-temas-para-usb-loader-gx.html"
+  },
+  {
+    "title": "inverted",
+    "author": "Codemaster",
+    "version": "1.0-normal",
+    "themFile": "inverted.them",
+    "folder": "inverted",
+    "preview": "assets/previews/inverted.png",
+    "source": "gbatemp.net/download/inverted-theme-for-usb-loader-gx.36328"
+  },
+  {
+    "title": "inverted",
+    "author": "Codemaster",
+    "version": "1.0-2hdmi",
+    "themFile": "inverted2hdmi.them",
+    "folder": "inverted2hdmi",
+    "preview": "assets/previews/inverted2hdmi.png",
+    "source": "gbatemp.net/download/inverted-theme-for-usb-loader-gx.36328"
+  },
+  {
+    "title": "minUI Wii",
+    "author": "nully",
+    "version": "1",
+    "themFile": "muiw.them",
+    "folder": "muiw",
+    "preview": "assets/previews/muiw.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-minui-wii.38898"
+  },
+  {
+    "title": "minUI+ Wii",
+    "author": "nully",
+    "version": "1.21",
+    "themFile": "muiwplus.them",
+    "folder": "muiwplus",
+    "preview": "assets/previews/muiwplus.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-minui.38997"
   },
   {
     "title": "n_switch",
@@ -117,6 +396,33 @@
     "source": "Avery's Drive (drive.google.com)"
   },
   {
+    "title": "MaterialOS Orange",
+    "author": "nully",
+    "version": "1",
+    "themFile": "orange-material-os.them",
+    "folder": "orange-material-os",
+    "preview": "assets/previews/orange-material-os.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-material-os-extra-dark-orange.38861"
+  },
+  {
+    "title": "Proto - Tron",
+    "author": "nully",
+    "version": "2.01",
+    "themFile": "proto_tron_v2.them",
+    "folder": "proto_t",
+    "preview": "",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328"
+  },
+  {
+    "title": "proto",
+    "author": "nully",
+    "version": "2.01",
+    "themFile": "proto_v2.them",
+    "folder": "proto",
+    "preview": "",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328"
+  },
+  {
     "title": "PS4",
     "author": "[TM] Umbra",
     "version": "1",
@@ -126,6 +432,15 @@
     "source": "Avery's Drive (drive.google.com)"
   },
   {
+    "title": "reddish",
+    "author": "Community",
+    "version": "Example",
+    "themFile": "reddish.them",
+    "folder": "reddish",
+    "preview": "assets/previews/reddish.png",
+    "source": "gbatemp.net/threads/tutorial-creating-custom-themes-for-usb-loader-gx-with-v2-support.674749"
+  },
+  {
     "title": "RetroTV",
     "author": "nully",
     "version": "1",
@@ -133,6 +448,15 @@
     "folder": "retrotv",
     "preview": "assets/previews/retrotv.png",
     "source": "gbatemp.net/download/wii-usb-loader-gx-theme-retrotv.38946"
+  },
+  {
+    "title": "RiiConnect24 Theme",
+    "author": "liam2503",
+    "version": "1",
+    "themFile": "riiconnect24.them",
+    "folder": "riiconnect24",
+    "preview": "assets/previews/riiconnect24.png",
+    "source": "archive.org/details/usb-loader-gx-riiconnect-24-themes"
   },
   {
     "title": "sWiich Dark",
@@ -153,6 +477,24 @@
     "source": "archive.org/details/nintendo-s-wiich"
   },
   {
+    "title": "Slate",
+    "author": "nully",
+    "version": "1",
+    "themFile": "slate.them",
+    "folder": "slate",
+    "preview": "assets/previews/slate.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-slate.38853"
+  },
+  {
+    "title": "Super Switch",
+    "author": "nully",
+    "version": "1",
+    "themFile": "superswitch_dark.them",
+    "folder": "superswitch",
+    "preview": "",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-super-switch-dark.38856"
+  },
+  {
     "title": "Super Switch Light",
     "author": "nully",
     "version": "1",
@@ -169,6 +511,150 @@
     "folder": "Wii Bleu",
     "preview": "assets/previews/Wii_Bleu.png",
     "source": "Avery's Drive (drive.google.com)"
+  },
+  {
+    "title": "Wii Gogh",
+    "author": "nully",
+    "version": "1",
+    "themFile": "wiigogh.them",
+    "folder": "wiigogh",
+    "preview": "assets/previews/wiigogh.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-wii-gogh.38852"
+  },
+  {
+    "title": "Wii Menu GX",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigx.them",
+    "folder": "wiigx",
+    "preview": "assets/previews/wiigx.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Menu GX A",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigxa.them",
+    "folder": "wiigxa",
+    "preview": "assets/previews/wiigxa.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Menu GX CH",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigxch.them",
+    "folder": "wiigxch",
+    "preview": "assets/previews/wiigxch.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Menu GX DA",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigxda.them",
+    "folder": "wiigxda",
+    "preview": "assets/previews/wiigxda.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Menu GX Dark",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigxdark.them",
+    "folder": "wiigxdark",
+    "preview": "assets/previews/wiigxdark.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Menu GX DG",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigxdg.them",
+    "folder": "wiigxdg",
+    "preview": "assets/previews/wiigxdg.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Menu GX DI",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigxdi.them",
+    "folder": "wiigxdi",
+    "preview": "assets/previews/wiigxdi.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Menu GX DR",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigxdr.them",
+    "folder": "wiigxdr",
+    "preview": "assets/previews/wiigxdr.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Menu GX G",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigxg.them",
+    "folder": "wiigxg",
+    "preview": "assets/previews/wiigxg.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Menu GX HB",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigxhb.them",
+    "folder": "wiigxhb",
+    "preview": "assets/previews/wiigxhb.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Menu GX I",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigxi.them",
+    "folder": "wiigxi",
+    "preview": "assets/previews/wiigxi.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Menu GX R",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigxr.them",
+    "folder": "wiigxr",
+    "preview": "assets/previews/wiigxr.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Menu GX S",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiigxs.them",
+    "folder": "wiigxs",
+    "preview": "assets/previews/wiigxs.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-themes-wii-menu-gx.39025"
+  },
+  {
+    "title": "Wii Tabs",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiitabs.them",
+    "folder": "wiitabs",
+    "preview": "assets/previews/wiitabs.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-wii-tabs.39039"
+  },
+  {
+    "title": "Wii Tabs Dark",
+    "author": "nully",
+    "version": "1.0",
+    "themFile": "wiitabsdark.them",
+    "folder": "wiitabsdark",
+    "preview": "assets/previews/wiitabsdark.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-wii-tabs.39039"
   },
   {
     "title": "n_switch_smash02",
