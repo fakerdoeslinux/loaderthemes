@@ -16,11 +16,10 @@
 ---
 
 ## Features
-- **Google Material Dark & Sharp Edges**: `#202124` / `#292A2D` elevated surfaces, `#4285F4` Google Blue accents, crisp `0px` architectural corners, and the `Inter` font family.
-- **Apple TV / Switch-Style Showcase**: Top segmented tab bar, widescreen hero preview with one-tap install/activate actions, and a 4-card horizontal shelf browser.
+- **Google Material 3 Two-Pane & Sharp Edges**: Compact left theme list + full-height right live preview & install panel with `#202124` / `#292A2D` Material Dark surfaces, `#4285F4` Google Blue accents, crisp `0px` corners, and the `Inter` font family.
 - **One-Tap Install & Activate**: Copies `.them` files and image folders directly to `sd:/apps/usbloader_gx/theme/` with a live progress bar.
 - **Automatic `GXGlobal.cfg` Activation**: Updates `theme = sd:/apps/usbloader_gx/theme/<file>.them` cleanly while preserving all other USB Loader GX settings.
-- **76 Curated Themes Bundled Offline**: Ready to preview and install right out of the box, plus an **Installed** tab to manage local SD themes.
+- **79 Curated Themes Bundled Offline**: Ready to preview and install right out of the box, plus an **Installed** tab to manage local SD themes.
 - **GamePad Touch & Controller Support**: Full support for Wii U GamePad touchscreen, D-Pad, Left Stick, L/R, and Pro Controller.
 
 ## Controls

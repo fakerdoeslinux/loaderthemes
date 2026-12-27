@@ -9,7 +9,7 @@
 static const int SCREEN_W = 1280;
 static const int SCREEN_H = 720;
 
-// Apple TV / Switch-style Showcase + Google Material Dark (#202124 / #292A2D) + Google Blue (#4285F4)
+// Google Material 3 Two-Pane + Material Dark (#202124 / #292A2D) + Google Blue (#4285F4) + Sharp 0px Corners
 static const SDL_Color COL_BG          = { 32,  33,  36, 255 }; // #202124
 static const SDL_Color COL_TOPBAR      = { 23,  24,  27, 255 }; // #17181B
 static const SDL_Color COL_SURFACE     = { 41,  42,  45, 255 }; // #292A2D
@@ -21,12 +21,16 @@ static const SDL_Color COL_EMERALD     = { 52,  168, 83,  255 }; // #34A853
 static const SDL_Color COL_TEXT        = { 232, 234, 237, 255 }; // #E8EAED
 static const SDL_Color COL_TEXT_MUTED  = { 154, 160, 166, 255 }; // #9AA0A6
 
-static const int SHELF_COLS   = 4;
-static const int SHELF_X      = 36;
-static const int SHELF_Y      = 482;
-static const int CARD_W       = 287;
-static const int CARD_H       = 196;
-static const int CARD_GAP     = 20;
+static const int LIST_X        = 32;
+static const int LIST_Y        = 86;
+static const int LIST_W        = 356;
+static const int ROW_H         = 66;
+static const int ROW_GAP       = 8;
+static const int VIS_ROWS      = 8;
+static const int PANE_X        = 408;
+static const int PANE_Y        = 86;
+static const int PANE_W        = 840;
+static const int PANE_H        = 588;
 
 static void bootLog(const char* msg) {
     FILE* f = fopen("sd:/wiiu/apps/loaderthemes_boot.log", "a");
@@ -194,7 +198,7 @@ SDL_Texture* LoaderThemesUI::getThumbTexture(const std::string& path) {
     auto it = m_thumbCache.find(path);
     if (it != m_thumbCache.end()) return it->second;
 
-    if (m_thumbOrder.size() >= 24) {
+    if (m_thumbOrder.size() >= 16) {
         std::string oldest = m_thumbOrder.front();
         m_thumbOrder.erase(m_thumbOrder.begin());
         auto oit = m_thumbCache.find(oldest);
@@ -210,7 +214,7 @@ SDL_Texture* LoaderThemesUI::getThumbTexture(const std::string& path) {
     return tex;
 }
 
-void LoaderThemesUI::moveShelfSelection(int delta) {
+void LoaderThemesUI::moveListSelection(int delta) {
     if (m_showWelcome || m_tab == AppTab::Credits) return;
     const auto& list = (m_tab == AppTab::Store) ? m_mgr->catalogThemes() : m_mgr->installedThemes();
     if (list.empty()) return;
@@ -220,7 +224,7 @@ void LoaderThemesUI::moveShelfSelection(int delta) {
 
     idx = std::max(0, std::min((int)list.size() - 1, idx + delta));
     if (idx < scroll) scroll = idx;
-    if (idx >= scroll + SHELF_COLS) scroll = idx - SHELF_COLS + 1;
+    if (idx >= scroll + VIS_ROWS) scroll = idx - VIS_ROWS + 1;
 }
 
 void LoaderThemesUI::handleActionA() {
@@ -308,29 +312,29 @@ void LoaderThemesUI::handleTouch(int x, int y) {
 
     if (m_tab == AppTab::Credits) return;
 
-    // Hero primary action button: x in [820, 1216], y in [346, 392]
-    if (x >= 820 && x <= 1216 && y >= 346 && y <= 392) {
-        handleActionA();
-        return;
-    }
-    // Hero secondary action button: x in [820, 1216], y in [402, 444]
-    if (x >= 820 && x <= 1216 && y >= 402 && y <= 444) {
-        handleActionX();
+    // Left compact list rows
+    const auto& list = (m_tab == AppTab::Store) ? m_mgr->catalogThemes() : m_mgr->installedThemes();
+    int& idx = (m_tab == AppTab::Store) ? m_storeIdx : m_instIdx;
+    int& scroll = (m_tab == AppTab::Store) ? m_storeScroll : m_instScroll;
+
+    if (x >= LIST_X && x <= LIST_X + LIST_W && y >= LIST_Y && y < LIST_Y + VIS_ROWS * (ROW_H + ROW_GAP)) {
+        int row = (y - LIST_Y) / (ROW_H + ROW_GAP);
+        int target = scroll + row;
+        if (target >= 0 && target < (int)list.size()) {
+            idx = target;
+        }
         return;
     }
 
-    // Bottom horizontal shelf cards
-    const auto& list = (m_tab == AppTab::Store) ? m_mgr->catalogThemes() : m_mgr->installedThemes();
-    int& idx = (m_tab == AppTab::Store) ? m_storeIdx : m_instIdx;
-    for (int c = 0; c < SHELF_COLS; ++c) {
-        int& scroll = (m_tab == AppTab::Store) ? m_storeScroll : m_instScroll;
-        int i = scroll + c;
-        if (i < 0 || i >= (int)list.size()) continue;
-        int cx = SHELF_X + c * (CARD_W + CARD_GAP);
-        if (x >= cx && x <= cx + CARD_W && y >= SHELF_Y && y <= SHELF_Y + CARD_H) {
-            idx = i;
-            return;
-        }
+    // Right pane primary action button: x in [432, 742], y in [604, 650]
+    if (x >= 432 && x <= 742 && y >= 604 && y <= 650) {
+        handleActionA();
+        return;
+    }
+    // Right pane secondary action button: x in [760, 1020], y in [604, 650]
+    if (x >= 760 && x <= 1020 && y >= 604 && y <= 650) {
+        handleActionX();
+        return;
     }
 }
 
@@ -342,10 +346,10 @@ void LoaderThemesUI::handleEvents() {
     int readCount = VPADRead(VPAD_CHAN_0, &vpad, 1, &vpadErr);
     if (readCount > 0 && vpadErr == VPAD_READ_SUCCESS) {
         uint32_t trig = vpad.trigger;
-        if (trig & VPAD_BUTTON_LEFT)  moveShelfSelection(-1);
-        if (trig & VPAD_BUTTON_RIGHT) moveShelfSelection(1);
-        if (trig & VPAD_BUTTON_UP)    moveShelfSelection(-SHELF_COLS);
-        if (trig & VPAD_BUTTON_DOWN)  moveShelfSelection(SHELF_COLS);
+        if (trig & VPAD_BUTTON_UP)    moveListSelection(-1);
+        if (trig & VPAD_BUTTON_DOWN)  moveListSelection(1);
+        if (trig & VPAD_BUTTON_LEFT)  moveListSelection(-VIS_ROWS);
+        if (trig & VPAD_BUTTON_RIGHT) moveListSelection(VIS_ROWS);
         if (trig & VPAD_BUTTON_L) {
             if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 2) % 3));
         }
@@ -390,20 +394,20 @@ void LoaderThemesUI::handleEvents() {
                 case 4:  if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 2) % 3)); break;
                 case 5:  if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 1) % 3)); break;
                 case 10: m_running = false; break;
-                case 12: moveShelfSelection(-1); break;
-                case 13: moveShelfSelection(-SHELF_COLS); break;
-                case 14: moveShelfSelection(1); break;
-                case 15: moveShelfSelection(SHELF_COLS); break;
+                case 12: moveListSelection(-VIS_ROWS); break;
+                case 13: moveListSelection(-1); break;
+                case 14: moveListSelection(VIS_ROWS); break;
+                case 15: moveListSelection(1); break;
             }
         } else if (ev.type == SDL_CONTROLLERBUTTONDOWN) {
 #ifdef __WIIU__
             if (ev.cbutton.which == 0) continue;
 #endif
             switch (ev.cbutton.button) {
-                case SDL_CONTROLLER_BUTTON_DPAD_LEFT:  moveShelfSelection(-1); break;
-                case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: moveShelfSelection(1); break;
-                case SDL_CONTROLLER_BUTTON_DPAD_UP:    moveShelfSelection(-SHELF_COLS); break;
-                case SDL_CONTROLLER_BUTTON_DPAD_DOWN:  moveShelfSelection(SHELF_COLS); break;
+                case SDL_CONTROLLER_BUTTON_DPAD_LEFT:  moveListSelection(-VIS_ROWS); break;
+                case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: moveListSelection(VIS_ROWS); break;
+                case SDL_CONTROLLER_BUTTON_DPAD_UP:    moveListSelection(-1); break;
+                case SDL_CONTROLLER_BUTTON_DPAD_DOWN:  moveListSelection(1); break;
                 case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:
                     if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 2) % 3));
                     break;
@@ -422,10 +426,10 @@ void LoaderThemesUI::handleEvents() {
             }
         } else if (ev.type == SDL_KEYDOWN) {
             switch (ev.key.keysym.sym) {
-                case SDLK_LEFT:   moveShelfSelection(-1); break;
-                case SDLK_RIGHT:  moveShelfSelection(1); break;
-                case SDLK_UP:     moveShelfSelection(-SHELF_COLS); break;
-                case SDLK_DOWN:   moveShelfSelection(SHELF_COLS); break;
+                case SDLK_LEFT:   moveListSelection(-VIS_ROWS); break;
+                case SDLK_RIGHT:  moveListSelection(VIS_ROWS); break;
+                case SDLK_UP:     moveListSelection(-1); break;
+                case SDLK_DOWN:   moveListSelection(1); break;
                 case SDLK_RETURN:
                 case SDLK_SPACE:  handleActionA(); break;
                 case SDLK_BACKSPACE: handleActionB(); break;
@@ -481,7 +485,7 @@ void LoaderThemesUI::drawText(TTF_Font* font, const std::string& text, int x, in
             ct.h = surf->h;
             SDL_FreeSurface(surf);
         }
-        if (m_textCache.size() > 320) {
+        if (m_textCache.size() > 360) {
             for (auto& kv : m_textCache) {
                 if (kv.second.tex) SDL_DestroyTexture(kv.second.tex);
             }
@@ -506,12 +510,11 @@ void LoaderThemesUI::renderTopBar() {
     fillRectRGBA(m_renderer, 0, 67, SCREEN_W, 1, 255, 255, 255, 24);
 
     if (m_iconTex) {
-        SDL_Rect r{ 36, 15, 38, 38 };
+        SDL_Rect r{ 32, 15, 38, 38 };
         SDL_RenderCopy(m_renderer, m_iconTex, nullptr, &r);
     }
-    drawText(m_fontTitle, "LoaderThemes", 86, 18, COL_TEXT);
+    drawText(m_fontTitle, "LoaderThemes", 82, 18, COL_TEXT);
 
-    // Sharp segmented top navigation tabs (Apple TV / Switch style)
     const char* labels[3] = { "Theme Store", "Installed", "Credits" };
     drawSharpBox(390, 12, 480, 44, COL_SURFACE, COL_BORDER);
     for (int i = 0; i < 3; ++i) {
@@ -523,16 +526,15 @@ void LoaderThemesUI::renderTopBar() {
         drawText(m_fontBody, labels[i], tx + 79, 24, active ? SDL_Color{255,255,255,255} : COL_TEXT_MUTED, 0, true);
     }
 
-    // Active theme chip on right
     std::string act = m_mgr->activeThemFile().empty() ? "None" : m_mgr->activeThemFile();
     if (act.size() > 22) act = act.substr(0, 19) + "...";
-    drawSharpBox(936, 15, 308, 38, COL_SURFACE, {66, 133, 244, 110});
-    drawText(m_fontCaption, "Active: " + act, 1090, 26, COL_ACCENT_HI, 0, true);
+    drawSharpBox(940, 15, 308, 38, COL_SURFACE, {66, 133, 244, 120});
+    drawText(m_fontCaption, "Active: " + act, 1094, 26, COL_ACCENT_HI, 0, true);
 }
 
-void LoaderThemesUI::renderShowcase(const std::vector<ThemeEntry>& list, int& idx, int& scroll, bool isStore) {
+void LoaderThemesUI::renderTwoPane(const std::vector<ThemeEntry>& list, int& idx, int& scroll, bool isStore) {
     if (list.empty()) {
-        drawSharpBox(36, 86, 1208, 588, COL_SURFACE, COL_BORDER);
+        drawSharpBox(32, 86, 1216, 588, COL_SURFACE, COL_BORDER);
         drawText(m_fontHeading, isStore ? "No bundled themes found." : "No themes found on SD card.",
                  640, 356, COL_TEXT, 0, true);
         drawText(m_fontBody, "Check sd:/apps/usbloader_gx/theme/ or install from Theme Store.",
@@ -543,105 +545,88 @@ void LoaderThemesUI::renderShowcase(const std::vector<ThemeEntry>& list, int& id
     if (idx >= (int)list.size()) idx = (int)list.size() - 1;
     if (idx < 0) idx = 0;
     if (scroll > idx) scroll = idx;
-    if (scroll + SHELF_COLS <= idx) scroll = idx - SHELF_COLS + 1;
+    if (scroll + VIS_ROWS <= idx) scroll = idx - VIS_ROWS + 1;
 
-    const ThemeEntry& cur = list[idx];
-
-    // 1. Widescreen Hero Showcase (y: 84..462)
-    drawSharpBox(36, 84, 744, 378, { 14, 15, 18, 255 }, COL_BORDER);
-    SDL_Texture* heroTex = getThumbTexture(cur.previewPath);
-    if (heroTex) {
-        SDL_Rect dst{ 38, 86, 740, 374 };
-        SDL_RenderCopy(m_renderer, heroTex, nullptr, &dst);
-    } else {
-        drawText(m_fontHeading, "No Preview Available", 408, 262, COL_TEXT_MUTED, 0, true);
-    }
-
-    // 2. Hero Right Details & Action Panel (x: 798..1244, y: 84..462)
-    drawSharpBox(798, 84, 446, 378, COL_SURFACE, COL_BORDER);
-
-    // Status tag at top of detail panel
-    if (cur.isActive) {
-        drawSharpBox(822, 106, 92, 26, COL_EMERALD, { 129, 201, 149, 255 });
-        drawText(m_fontCaption, "ACTIVE", 868, 111, { 255, 255, 255, 255 }, 0, true);
-    } else if (cur.isInstalled && isStore) {
-        drawSharpBox(822, 106, 106, 26, COL_ACCENT, COL_ACCENT_HI);
-        drawText(m_fontCaption, "INSTALLED", 875, 111, { 255, 255, 255, 255 }, 0, true);
-    } else {
-        drawSharpBox(822, 106, 128, 26, COL_SURFACE_HI, COL_BORDER);
-        drawText(m_fontCaption, isStore ? "THEME STORE" : "LOCAL SD", 886, 111, COL_TEXT_MUTED, 0, true);
-    }
-
-    std::string countStr = std::to_string(idx + 1) + " / " + std::to_string(list.size());
-    drawText(m_fontCaption, countStr, 1185, 111, COL_TEXT_MUTED);
-
-    std::string title = cur.title;
-    if (title.size() > 26) title = title.substr(0, 23) + "...";
-    drawText(m_fontTitle, title, 822, 150, COL_TEXT);
-    drawText(m_fontBody, "Creator: " + cur.author + "  •  v" + cur.version, 822, 192, COL_TEXT_MUTED, 400);
-
-    std::string src = cur.source.empty() ? "Local SD Card" : cur.source;
-    if (src.size() > 46) src = src.substr(0, 43) + "...";
-    drawText(m_fontCaption, "Source: " + src, 822, 238, COL_ACCENT_HI, 400);
-    drawText(m_fontCaption, "File: " + cur.themFile, 822, 266, COL_TEXT_MUTED, 400);
-    drawText(m_fontCaption, "Path: sd:/apps/usbloader_gx/theme/", 822, 288, COL_TEXT_MUTED, 400);
-
-    // Sharp Architectural Action Buttons
-    if (isStore) {
-        drawSharpBox(822, 346, 396, 46, COL_ACCENT, COL_ACCENT_HI);
-        drawText(m_fontBody, cur.isInstalled ? "Reinstall & Activate  (A)" : "Install & Activate  (A)",
-                 1020, 360, { 255, 255, 255, 255 }, 0, true);
-
-        drawSharpBox(822, 402, 396, 42, COL_SURFACE_HI, COL_BORDER);
-        drawText(m_fontBody, "Activate Only  (X)", 1020, 414, cur.isInstalled ? COL_TEXT : COL_TEXT_MUTED, 0, true);
-    } else {
-        drawSharpBox(822, 346, 396, 46, COL_EMERALD, { 129, 201, 149, 255 });
-        drawText(m_fontBody, cur.isActive ? "Currently Active  (A)" : "Set Active Theme  (A)",
-                 1020, 360, { 255, 255, 255, 255 }, 0, true);
-
-        drawSharpBox(822, 402, 396, 42, COL_SURFACE_HI, COL_BORDER);
-        drawText(m_fontBody, "Refresh SD List  (X)", 1020, 414, COL_TEXT, 0, true);
-    }
-
-    // 3. Bottom Horizontal Showcase Shelf (4 sharp cards)
-    for (int c = 0; c < SHELF_COLS; ++c) {
-        int i = scroll + c;
-        if (i < 0 || i >= (int)list.size()) continue;
-        const ThemeEntry& t = list[i];
-
-        int cx = SHELF_X + c * (CARD_W + CARD_GAP);
-        int cy = SHELF_Y;
+    // 1. Left Compact List Pane (Google Material 3 Two-Pane, 0px sharp corners)
+    int end = std::min((int)list.size(), scroll + VIS_ROWS);
+    for (int i = scroll; i < end; ++i) {
+        int row = i - scroll;
+        int ry = LIST_Y + row * (ROW_H + ROW_GAP);
         bool sel = (i == idx);
 
-        drawSharpBox(cx, cy, CARD_W, CARD_H, sel ? COL_SURFACE_HI : COL_SURFACE, sel ? COL_ACCENT : COL_BORDER);
+        drawSharpBox(LIST_X, ry, LIST_W, ROW_H, sel ? COL_SURFACE_HI : COL_SURFACE, sel ? COL_ACCENT : COL_BORDER);
         if (sel) {
-            strokeRectRGBA(m_renderer, cx - 1, cy - 1, CARD_W + 2, CARD_H + 2, COL_ACCENT_HI.r, COL_ACCENT_HI.g, COL_ACCENT_HI.b, 255);
-            fillRectRGBA(m_renderer, cx, cy + CARD_H - 4, CARD_W, 4, COL_ACCENT.r, COL_ACCENT.g, COL_ACCENT.b, 255);
+            // Crisp Google Blue left indicator bar
+            fillRectRGBA(m_renderer, LIST_X, ry, 4, ROW_H, COL_ACCENT.r, COL_ACCENT.g, COL_ACCENT.b, 255);
         }
 
-        drawSharpBox(cx + 8, cy + 8, CARD_W - 16, 124, { 16, 17, 20, 255 }, COL_BORDER);
-        SDL_Texture* thumb = getThumbTexture(t.previewPath);
-        if (thumb) {
-            SDL_Rect dst{ cx + 9, cy + 9, CARD_W - 18, 122 };
-            SDL_RenderCopy(m_renderer, thumb, nullptr, &dst);
-        }
+        const ThemeEntry& t = list[i];
+        std::string title = t.title;
+        if (title.size() > 22) title = title.substr(0, 19) + "...";
+        drawText(m_fontBody, title, LIST_X + 16, ry + 12, sel ? SDL_Color{255,255,255,255} : COL_TEXT);
+
+        std::string author = "by " + t.author;
+        if (author.size() > 24) author = author.substr(0, 21) + "...";
+        drawText(m_fontCaption, author, LIST_X + 16, ry + 36, COL_TEXT_MUTED);
 
         if (t.isActive) {
-            drawSharpBox(cx + CARD_W - 76, cy + 14, 62, 22, COL_EMERALD, { 129, 201, 149, 255 });
-            drawText(m_fontCaption, "Active", cx + CARD_W - 45, cy + 17, { 255, 255, 255, 255 }, 0, true);
+            drawSharpBox(LIST_X + LIST_W - 76, ry + 20, 64, 24, COL_EMERALD, { 129, 201, 149, 255 });
+            drawText(m_fontCaption, "ACTIVE", LIST_X + LIST_W - 44, ry + 24, { 255, 255, 255, 255 }, 0, true);
         } else if (t.isInstalled && isStore) {
-            drawSharpBox(cx + CARD_W - 86, cy + 14, 72, 22, COL_ACCENT, COL_ACCENT_HI);
-            drawText(m_fontCaption, "Installed", cx + CARD_W - 50, cy + 17, { 255, 255, 255, 255 }, 0, true);
+            drawSharpBox(LIST_X + LIST_W - 88, ry + 20, 76, 24, COL_ACCENT, COL_ACCENT_HI);
+            drawText(m_fontCaption, "INSTALLED", LIST_X + LIST_W - 50, ry + 24, { 255, 255, 255, 255 }, 0, true);
         }
-
-        std::string ctitle = t.title;
-        if (ctitle.size() > 23) ctitle = ctitle.substr(0, 20) + "...";
-        drawText(m_fontBody, ctitle, cx + 10, cy + 140, COL_TEXT);
-        drawText(m_fontCaption, "by " + t.author, cx + 10, cy + 164, COL_TEXT_MUTED);
     }
 
-    drawText(m_fontCaption, "Left/Right: Browse   •   Up/Down: Jump 4   •   A: Install & Activate   •   L/R: Switch Tab   •   +: Exit",
-             640, 692, COL_TEXT_MUTED, 0, true);
+    // 2. Right Full-Height Live Preview & Install Panel
+    const ThemeEntry& cur = list[idx];
+    drawSharpBox(PANE_X, PANE_Y, PANE_W, PANE_H, COL_SURFACE, COL_BORDER);
+
+    // Widescreen preview image inside right pane
+    drawSharpBox(PANE_X + 24, PANE_Y + 22, PANE_W - 48, 368, { 16, 17, 20, 255 }, COL_BORDER);
+    SDL_Texture* prevTex = getThumbTexture(cur.previewPath);
+    if (prevTex) {
+        SDL_Rect pr{ PANE_X + 25, PANE_Y + 23, PANE_W - 50, 366 };
+        SDL_RenderCopy(m_renderer, prevTex, nullptr, &pr);
+    } else {
+        drawText(m_fontHeading, "No Preview Image Available", PANE_X + PANE_W / 2, PANE_Y + 196, COL_TEXT_MUTED, 0, true);
+    }
+
+    // Theme counter badge
+    std::string countStr = std::to_string(idx + 1) + " / " + std::to_string(list.size());
+    drawSharpBox(PANE_X + PANE_W - 116, PANE_Y + 408, 92, 28, COL_TOPBAR, COL_BORDER);
+    drawText(m_fontCaption, countStr, PANE_X + PANE_W - 70, PANE_Y + 414, COL_TEXT_MUTED, 0, true);
+
+    // Metadata
+    std::string pTitle = cur.title;
+    if (pTitle.size() > 38) pTitle = pTitle.substr(0, 35) + "...";
+    drawText(m_fontTitle, pTitle, PANE_X + 24, PANE_Y + 406, COL_TEXT);
+    drawText(m_fontBody, "Creator: " + cur.author + "   •   Version: " + cur.version, PANE_X + 24, PANE_Y + 444, COL_TEXT_MUTED, 680);
+
+    std::string srcLine = "Source: " + (cur.source.empty() ? "Local SD Card" : cur.source);
+    if (srcLine.size() > 86) srcLine = srcLine.substr(0, 83) + "...";
+    drawText(m_fontCaption, srcLine, PANE_X + 24, PANE_Y + 474, COL_ACCENT_HI);
+    drawText(m_fontCaption, "Install Path: sd:/apps/usbloader_gx/theme/" + cur.themFile, PANE_X + 24, PANE_Y + 494, COL_TEXT_MUTED);
+
+    // Primary & Secondary Sharp Action Buttons
+    if (isStore) {
+        drawSharpBox(432, 604, 310, 46, COL_ACCENT, COL_ACCENT_HI);
+        drawText(m_fontBody, cur.isInstalled ? "Reinstall & Activate  (A)" : "Install & Activate  (A)",
+                 587, 618, { 255, 255, 255, 255 }, 0, true);
+
+        drawSharpBox(760, 604, 260, 46, COL_SURFACE_HI, COL_BORDER);
+        drawText(m_fontBody, "Activate Only  (X)", 890, 618, cur.isInstalled ? COL_TEXT : COL_TEXT_MUTED, 0, true);
+    } else {
+        drawSharpBox(432, 604, 310, 46, COL_EMERALD, { 129, 201, 149, 255 });
+        drawText(m_fontBody, cur.isActive ? "Currently Active  (A)" : "Set Active Theme  (A)",
+                 587, 618, { 255, 255, 255, 255 }, 0, true);
+
+        drawSharpBox(760, 604, 260, 46, COL_SURFACE_HI, COL_BORDER);
+        drawText(m_fontBody, "Refresh SD List  (X)", 890, 618, COL_TEXT, 0, true);
+    }
+
+    drawText(m_fontCaption, "Up/Down: Browse   •   Left/Right: Page   •   A: Install & Activate   •   L/R: Switch Tab   •   +: Exit",
+             640, 690, COL_TEXT_MUTED, 0, true);
 }
 
 void LoaderThemesUI::renderCreditsView(bool isModal) {
@@ -739,9 +724,9 @@ void LoaderThemesUI::render() {
     renderTopBar();
 
     if (m_tab == AppTab::Store) {
-        renderShowcase(m_mgr->catalogThemes(), m_storeIdx, m_storeScroll, true);
+        renderTwoPane(m_mgr->catalogThemes(), m_storeIdx, m_storeScroll, true);
     } else if (m_tab == AppTab::Installed) {
-        renderShowcase(m_mgr->installedThemes(), m_instIdx, m_instScroll, false);
+        renderTwoPane(m_mgr->installedThemes(), m_instIdx, m_instScroll, false);
     } else {
         renderCreditsView(false);
     }

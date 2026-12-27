@@ -5,7 +5,7 @@ Default-Dark Simple	Chill Bit Arcade	v1.1	Dark_def.them	Dark_def		gbatemp.net/do
 Dark Clarity v2	Grhum909	3	E darkclarityv2.them	Dark Clarity v2	Dark Clarity v2/wbackground.png	Avery's Drive (drive.google.com)
 FrutigerAero Bubbles	softmodderpr	v2.8	FrutigerAero_bg.them	FrutigerAero_bg	FrutigerAero_bg/wbackground.png	gbatemp.net/download/frutiger-aero.40099
 FrutigerAero Sky	softmodderpr	v2.8	FrutigerAero_def.them	FrutigerAero_def	FrutigerAero_def/wbackground.png	gbatemp.net/download/frutiger-aero.40099
-Kentucky Wildcats	Griffballchamp	1	KentuckyWildcats.them	Kentucky Wildcats		gbatemp.net/download/usb-loader-gx-theme-kentucky-wildcats.36062
+Kentucky Wildcats	Griffballchamp	1	KentuckyWildcats.them	Kentucky Wildcats	Kentucky Wildcats/wbackground.png	gbatemp.net/download/usb-loader-gx-theme-kentucky-wildcats.36062
 Material Light	Larsenv	1	MaterialLight.them	MaterialLight	MaterialLight/background.png	Avery's Drive (drive.google.com)
 Neon	Name	1	Neon.them	Neon	Neon/wbackground.png	Avery's Drive (drive.google.com)
 Material Dark	Larsenv	1	S MaterialDark.them	MaterialDark	MaterialDark/background.png	Avery's Drive (drive.google.com)
@@ -43,8 +43,10 @@ minUI Wii	nully	1	muiw.them	muiw	muiw/wbackground.png	gbatemp.net/download/wii-u
 minUI+ Wii	nully	1.21	muiwplus.them	muiwplus	muiwplus/wbackground.png	gbatemp.net/download/wii-usb-loader-gx-theme-minui.38997
 n_switch	CHS	1	n_switch.them	n_switch	n_switch/wbackground.png	Avery's Drive (drive.google.com)
 MaterialOS Orange	nully	1	orange-material-os.them	orange-material-os	orange-material-os/wbackground.png	gbatemp.net/download/wii-usb-loader-gx-theme-material-os-extra-dark-orange.38861
-Proto - Tron	nully	2.01	proto_tron_v2.them	proto_t		gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328
-proto	nully	2.01	proto_v2.them	proto		gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328
+proto	nully	2.01	proto.them	proto	proto/wbackground.png	gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328
+Proto - Tron	nully	2.01	proto_t.them	proto_t	proto_t/wbackground.png	gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328
+Proto - Tron	nully	2.01	proto_tron_v2.them	proto_t	proto_t/wbackground.png	gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328
+proto	nully	2.01	proto_v2.them	proto	proto/wbackground.png	gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328
 PS4	[TM] Umbra	1	ps4.them	PS4	PS4/wbackground.png	Avery's Drive (drive.google.com)
 reddish	Community	Example	reddish.them	reddish	reddish/wbackground.png	gbatemp.net/threads/tutorial-creating-custom-themes-for-usb-loader-gx-with-v2-support.674749
 RetroTV	nully	1	retrotv.them	retrotv	retrotv/wbackground.png	gbatemp.net/download/wii-usb-loader-gx-theme-retrotv.38946
@@ -52,6 +54,7 @@ RiiConnect24 Theme	liam2503	1	riiconnect24.them	riiconnect24	riiconnect24/backgr
 sWiich Dark	yuuiko	1	sWiich Dark.them	sWiich Dark	sWiich Dark/wbackground.png	archive.org/details/nintendo-s-wiich
 sWiich Light	yuuiko	1	sWiich.them	sWiich	sWiich/wbackground.png	archive.org/details/nintendo-s-wiich
 Slate	nully	1	slate.them	slate	slate/wbackground.png	gbatemp.net/download/wii-usb-loader-gx-theme-slate.38853
+Super Mario Galaxy 2	Grhum909	3	supermariogalaxy2.them	Super Mario Galaxy 2	Super Mario Galaxy 2/wbackground.png	gbatemp.net/download/usb-loader-gx-theme-super-mario-galaxy-2.35934
 Super Switch	nully	1	superswitch_dark.them	superswitch		gbatemp.net/download/wii-usb-loader-gx-theme-super-switch-dark.38856
 Super Switch Light	nully	1	superswitchlight.them	superswitchlight	superswitchlight/wbackground.png	gbatemp.net/download/wii-usb-loader-gx-super-switch-light.38865
 Wii Bleu	Grhum909	1	wiibleu.them	Wii Bleu	Wii Bleu/wbackground.png	Avery's Drive (drive.google.com)

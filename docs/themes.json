@@ -68,7 +68,7 @@
     "version": "1",
     "themFile": "KentuckyWildcats.them",
     "folder": "Kentucky Wildcats",
-    "preview": "",
+    "preview": "assets/previews/Kentucky_Wildcats.png",
     "source": "gbatemp.net/download/usb-loader-gx-theme-kentucky-wildcats.36062"
   },
   {
@@ -405,12 +405,30 @@
     "source": "gbatemp.net/download/wii-usb-loader-gx-theme-material-os-extra-dark-orange.38861"
   },
   {
+    "title": "proto",
+    "author": "nully",
+    "version": "2.01",
+    "themFile": "proto.them",
+    "folder": "proto",
+    "preview": "assets/previews/proto.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328"
+  },
+  {
+    "title": "Proto - Tron",
+    "author": "nully",
+    "version": "2.01",
+    "themFile": "proto_t.them",
+    "folder": "proto_t",
+    "preview": "assets/previews/proto_t.png",
+    "source": "gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328"
+  },
+  {
     "title": "Proto - Tron",
     "author": "nully",
     "version": "2.01",
     "themFile": "proto_tron_v2.them",
     "folder": "proto_t",
-    "preview": "",
+    "preview": "assets/previews/proto_t.png",
     "source": "gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328"
   },
   {
@@ -419,7 +437,7 @@
     "version": "2.01",
     "themFile": "proto_v2.them",
     "folder": "proto",
-    "preview": "",
+    "preview": "assets/previews/proto.png",
     "source": "gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328"
   },
   {
@@ -484,6 +502,15 @@
     "folder": "slate",
     "preview": "assets/previews/slate.png",
     "source": "gbatemp.net/download/wii-usb-loader-gx-theme-slate.38853"
+  },
+  {
+    "title": "Super Mario Galaxy 2",
+    "author": "Grhum909",
+    "version": "3",
+    "themFile": "supermariogalaxy2.them",
+    "folder": "Super Mario Galaxy 2",
+    "preview": "assets/previews/Super_Mario_Galaxy_2.png",
+    "source": "gbatemp.net/download/usb-loader-gx-theme-super-mario-galaxy-2.35934"
   },
   {
     "title": "Super Switch",

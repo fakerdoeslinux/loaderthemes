@@ -72,12 +72,12 @@ private:
     void handleActionB();
     void handleActionX();
     void handleTouch(int x, int y);
-    void moveShelfSelection(int delta);
+    void moveListSelection(int delta);
     void switchTab(AppTab t);
 
     void render();
     void renderTopBar();
-    void renderShowcase(const std::vector<ThemeEntry>& list, int& idx, int& scroll, bool isStore);
+    void renderTwoPane(const std::vector<ThemeEntry>& list, int& idx, int& scroll, bool isStore);
     void renderCreditsView(bool isModal);
     void renderProgressOverlay();
     void renderToast();
