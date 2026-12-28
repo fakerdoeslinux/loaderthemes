@@ -39,6 +39,7 @@ public:
 
 private:
     std::string m_sdRoot;
+    std::string m_fsaRoot;
     std::string m_contentRoot;
     std::string m_themeDir;
     std::string m_cfgPath;
@@ -49,12 +50,13 @@ private:
     std::vector<ThemeEntry> m_catalog;
     std::vector<ThemeEntry> m_installed;
 
+    void logDiag(const std::string& msg) const;
     void loadCatalog();
     void scanInstalled();
     void readActiveTheme();
     void syncStatusFlags();
 
-    static bool ensureDirRecursive(const std::string& path);
+    bool ensureDirRecursive(const std::string& path, std::string* detail = nullptr) const;
     static bool copyFile(const std::string& src, const std::string& dst);
     static int countFilesInDir(const std::string& dir);
     static bool parseThemHeader(const std::string& path, ThemeEntry& out);

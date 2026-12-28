@@ -10,6 +10,33 @@
 #include <cerrno>
 #include <cstring>
 #include <cstdio>
+#ifdef __WIIU__
+#include <coreinit/filesystem.h>
+#include <coreinit/filesystem_fsa.h>
+#endif
+
+void ThemeManager::logDiag(const std::string& msg) const {
+    FILE* f = nullptr;
+    if (!m_sdRoot.empty()) {
+        f = fopen((m_sdRoot + "/wiiu/apps/loaderthemes_boot.log").c_str(), "a");
+    }
+    if (!f) f = fopen("fs:/vol/external01/wiiu/apps/loaderthemes_boot.log", "a");
+    if (!f) f = fopen("sd:/wiiu/apps/loaderthemes_boot.log", "a");
+    if (f) {
+        fprintf(f, "[THEME] %s\n", msg.c_str());
+        fflush(f);
+        fclose(f);
+    }
+}
+
+static std::string toFsaPath(const std::string& path) {
+    std::string p = path;
+    size_t colon = p.find(':');
+    if (colon != std::string::npos) p = p.substr(colon + 1);
+    if (p.empty() || p[0] != '/') p = "/vol/external01/" + p;
+    while (p.size() > 1 && p.back() == '/') p.pop_back();
+    return p;
+}
 
 static bool fileExists(const std::string& p) {
     struct stat st;
@@ -53,22 +80,25 @@ bool ThemeManager::init() {
     if (WHBMountSdCard()) {
         const char* mp = WHBGetSdCardMountPath();
         if (mp && mp[0]) {
-            m_sdRoot = mp;
-            while (m_sdRoot.size() > 1 && m_sdRoot.back() == '/') m_sdRoot.pop_back();
+            m_fsaRoot = toFsaPath(mp);
+            m_sdRoot = "fs:" + m_fsaRoot;
             m_sdMounted = true;
             m_whbMounted = true;
         }
     }
     if (!m_sdMounted) {
-        // Fallback paths
-        if (dirExists("sd:/")) {
-            m_sdRoot = "sd:";
-            m_sdMounted = true;
-        } else if (dirExists("fs:/vol/external01")) {
+        // Fallback paths — prefer WUT's explicit fs: devoptab on Aroma.
+        if (dirExists("fs:/vol/external01")) {
             m_sdRoot = "fs:/vol/external01";
+            m_fsaRoot = "/vol/external01";
+            m_sdMounted = true;
+        } else if (dirExists("sd:/")) {
+            m_sdRoot = "sd:";
+            m_fsaRoot = "/vol/external01";
             m_sdMounted = true;
         } else if (dirExists("/run/media/fakerhog/WiiSD")) {
             m_sdRoot = "/run/media/fakerhog/WiiSD";
+            m_fsaRoot = "/vol/external01";
             m_sdMounted = true;
         }
     }
@@ -89,6 +119,8 @@ bool ThemeManager::init() {
         m_cfgPath  = m_sdRoot + "/apps/usbloader_gx/GXGlobal.cfg";
     }
 
+    logDiag("init sdRoot=" + m_sdRoot + " fsaRoot=" + m_fsaRoot +
+            " contentRoot=" + m_contentRoot + " themeDir=" + m_themeDir);
     refreshAll();
     return true;
 }
@@ -236,10 +268,74 @@ void ThemeManager::syncStatusFlags() {
     }
 }
 
-bool ThemeManager::ensureDirRecursive(const std::string& path) {
-    if (path.empty()) return false;
+#ifdef __WIIU__
+static bool fsaDirExists(FSAClientHandle client, const std::string& path) {
+    FSAStat st;
+    if (FSAGetStat(client, path.c_str(), &st) == FS_ERROR_OK &&
+        ((st.flags & FS_STAT_DIRECTORY) || (st.flags == 0 && st.size == 0))) {
+        // Mount roots like /vol/external01 report no flags and size 0.
+        return true;
+    }
+    FSADirectoryHandle dh = 0;
+    if (FSAOpenDir(client, path.c_str(), &dh) == FS_ERROR_OK) {
+        FSACloseDir(client, dh);
+        return true;
+    }
+    return false;
+}
+#endif
+
+bool ThemeManager::ensureDirRecursive(const std::string& path, std::string* detail) const {
+    if (path.empty()) {
+        if (detail) *detail = "empty path";
+        return false;
+    }
     if (dirExists(path)) return true;
 
+#ifdef __WIIU__
+    // Cafe OS FSA owns the SD mount. Walking from "/" with mkdir() tries to
+    // create the virtual "/vol" node, which FSA rejects and aborts the whole
+    // recursive create before reaching the theme image folder.
+    static FSAClientHandle client = 0;
+    if (client <= 0) {
+        FSAInit();
+        client = FSAAddClient(nullptr);
+    }
+    if (client <= 0) {
+        if (detail) *detail = "FSAAddClient failed";
+        return false;
+    }
+
+    const std::string target = toFsaPath(path);
+    const std::string root = m_fsaRoot.empty() ? std::string("/vol/external01") : m_fsaRoot;
+    if (target.size() <= root.size() ||
+        target.compare(0, root.size(), root) != 0 ||
+        target[root.size()] != '/') {
+        if (detail) *detail = "path outside SD mount root: " + target;
+        return false;
+    }
+    if (!fsaDirExists(client, root)) {
+        if (detail) *detail = "SD mount missing: " + root;
+        return false;
+    }
+
+    for (size_t i = root.size() + 1; i <= target.size(); ++i) {
+        if (i != target.size() && target[i] != '/') continue;
+        const std::string part = target.substr(0, i);
+        if (fsaDirExists(client, part)) continue;
+
+        FSError status = FSAMakeDir(client, part.c_str(), (FSMode)0x777);
+        if (status < 0 && status != FS_ERROR_ALREADY_EXISTS) {
+            if (detail) *detail = std::string("FSAMakeDir ") + part + ": " + FSAGetStatusStr(status);
+            return false;
+        }
+        if (!fsaDirExists(client, part)) {
+            if (detail) *detail = std::string("directory missing after FSAMakeDir: ") + part;
+            return false;
+        }
+    }
+    return true;
+#else
     std::string cur;
     cur.reserve(path.size());
     for (size_t i = 0; i < path.size(); ++i) {
@@ -249,28 +345,24 @@ bool ThemeManager::ensureDirRecursive(const std::string& path) {
         if (!isSlash && !isLast) continue;
         if (cur.empty()) continue;
 
-        // Skip root-like prefixes.
         if (cur == "sd:/" || cur == "fs:/" || cur == "fs:/vol/" || cur == "/") continue;
         if (cur.back() == '/' && (cur == "sd:/" || cur == "fs:/vol/external01/")) continue;
 
         std::string part = cur;
         if (part.size() > 1 && part.back() == '/') part.pop_back();
-        if (part.empty() || part == "sd:" || part == "fs:" || part == "fs:/vol" || part == "fs:/vol/external01") continue;
+        if (part.empty() || part == "sd:" || part == "fs:" ||
+            part == "fs:/vol" || part == "fs:/vol/external01") continue;
 
         if (!dirExists(part)) {
             errno = 0;
-            if (mkdir(part.c_str(), 0777) != 0) {
-                if (errno != EEXIST && !dirExists(part)) {
-                    // Retry with 0755 in case devoptab rejects 0777 bits
-                    errno = 0;
-                    if (mkdir(part.c_str(), 0755) != 0 && errno != EEXIST && !dirExists(part)) {
-                        return false;
-                    }
-                }
+            if (mkdir(part.c_str(), 0777) != 0 && errno != EEXIST && !dirExists(part)) {
+                if (detail) *detail = std::string("mkdir ") + part + ": " + strerror(errno);
+                return false;
             }
         }
     }
     return dirExists(path);
+#endif
 }
 
 bool ThemeManager::copyFile(const std::string& src, const std::string& dst) {
@@ -348,8 +440,10 @@ bool ThemeManager::installTheme(const ThemeEntry& theme, bool activateAfter,
         return false;
     }
 
-    if (!ensureDirRecursive(m_themeDir)) {
-        outError = "Failed to create theme directory on SD card.";
+    std::string dirDetail;
+    if (!ensureDirRecursive(m_themeDir, &dirDetail)) {
+        outError = "Failed to create theme directory (" + dirDetail + ").";
+        logDiag("install " + theme.themFile + ": " + outError);
         return false;
     }
 
@@ -363,23 +457,31 @@ bool ThemeManager::installTheme(const ThemeEntry& theme, bool activateAfter,
         return false;
     }
 
+    const bool hasImageDir = dirExists(srcDir);
+    if (hasImageDir) {
+        // Create the image folder before copying anything so a failure cannot
+        // leave an orphan .them file on the SD card.
+        dirDetail.clear();
+        if (!ensureDirRecursive(dstDir, &dirDetail)) {
+            outError = "Failed to create theme image folder (" + dirDetail + "): " + theme.imageFolder;
+            logDiag("install " + theme.themFile + ": " + outError);
+            return false;
+        }
+    }
+
     int total = 1 + countFilesInDir(srcDir);
     int done = 0;
 
     if (progressCb) progressCb(done, total, "Copying " + theme.themFile + "...");
     if (!copyFile(srcThem, dstThem)) {
         outError = "Failed to copy " + theme.themFile;
+        logDiag("install " + theme.themFile + ": " + outError);
         return false;
     }
     done++;
     if (progressCb) progressCb(done, total, "Copied " + theme.themFile);
 
-    if (dirExists(srcDir)) {
-        if (!ensureDirRecursive(dstDir)) {
-            int errNo = errno;
-            outError = "Failed to create theme folder (" + std::string(strerror(errNo)) + "): " + theme.imageFolder;
-            return false;
-        }
+    if (hasImageDir) {
         DIR* d = opendir(srcDir.c_str());
         if (!d) {
             outError = "Failed to open bundled theme folder: " + theme.imageFolder;
@@ -427,8 +529,10 @@ bool ThemeManager::activateTheme(const std::string& themFile, std::string& outEr
     }
 
     const std::string cfgDir = m_sdRoot + "/apps/usbloader_gx";
-    if (!ensureDirRecursive(cfgDir)) {
-        outError = "Failed to create USB Loader GX config folder.";
+    std::string dirDetail;
+    if (!ensureDirRecursive(cfgDir, &dirDetail)) {
+        outError = "Failed to create USB Loader GX config folder (" + dirDetail + ").";
+        logDiag("activate " + themFile + ": " + outError);
         return false;
     }
 
