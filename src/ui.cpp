@@ -303,11 +303,11 @@ void LoaderThemesUI::handleTouch(int x, int y) {
         return;
     }
 
-    // Top bar tabs: x in [390, 870], y in [12, 56]
+    // Top bar tabs: x in [480, 960], y in [12, 56]
     if (y >= 10 && y <= 60) {
-        if (x >= 390 && x < 550) { switchTab(AppTab::Store); return; }
-        if (x >= 550 && x < 710) { switchTab(AppTab::Installed); return; }
-        if (x >= 710 && x < 870) { switchTab(AppTab::Credits); return; }
+        if (x >= 480 && x < 640) { switchTab(AppTab::Store); return; }
+        if (x >= 640 && x < 800) { switchTab(AppTab::Installed); return; }
+        if (x >= 800 && x < 960) { switchTab(AppTab::Credits); return; }
     }
 
     if (m_tab == AppTab::Credits) return;
@@ -509,16 +509,17 @@ void LoaderThemesUI::renderTopBar() {
     fillRectRGBA(m_renderer, 0, 0, SCREEN_W, 68, COL_TOPBAR.r, COL_TOPBAR.g, COL_TOPBAR.b, 255);
     fillRectRGBA(m_renderer, 0, 67, SCREEN_W, 1, 255, 255, 255, 24);
 
+    // Leave top-left (x: 0..240) clear for Aroma FPS/battery/clock overlay
     if (m_iconTex) {
-        SDL_Rect r{ 32, 15, 38, 38 };
+        SDL_Rect r{ 252, 15, 38, 38 };
         SDL_RenderCopy(m_renderer, m_iconTex, nullptr, &r);
     }
-    drawText(m_fontTitle, "LoaderThemes", 82, 18, COL_TEXT);
+    drawText(m_fontTitle, "LoaderThemes", 300, 18, COL_TEXT);
 
     const char* labels[3] = { "Theme Store", "Installed", "Credits" };
-    drawSharpBox(390, 12, 480, 44, COL_SURFACE, COL_BORDER);
+    drawSharpBox(480, 12, 480, 44, COL_SURFACE, COL_BORDER);
     for (int i = 0; i < 3; ++i) {
-        int tx = 392 + i * 159;
+        int tx = 482 + i * 159;
         bool active = ((int)m_tab == i);
         if (active) {
             fillRectRGBA(m_renderer, tx, 14, 158, 40, COL_ACCENT.r, COL_ACCENT.g, COL_ACCENT.b, 255);
@@ -527,9 +528,9 @@ void LoaderThemesUI::renderTopBar() {
     }
 
     std::string act = m_mgr->activeThemFile().empty() ? "None" : m_mgr->activeThemFile();
-    if (act.size() > 22) act = act.substr(0, 19) + "...";
-    drawSharpBox(940, 15, 308, 38, COL_SURFACE, {66, 133, 244, 120});
-    drawText(m_fontCaption, "Active: " + act, 1094, 26, COL_ACCENT_HI, 0, true);
+    if (act.size() > 18) act = act.substr(0, 15) + "...";
+    drawSharpBox(980, 15, 268, 38, COL_SURFACE, {66, 133, 244, 120});
+    drawText(m_fontCaption, "Active: " + act, 1114, 26, COL_ACCENT_HI, 0, true);
 }
 
 void LoaderThemesUI::renderTwoPane(const std::vector<ThemeEntry>& list, int& idx, int& scroll, bool isStore) {

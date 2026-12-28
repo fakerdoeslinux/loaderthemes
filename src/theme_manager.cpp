@@ -7,6 +7,8 @@
 #include <sstream>
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
+#include <cstring>
 #include <cstdio>
 
 static bool fileExists(const std::string& p) {
@@ -16,7 +18,15 @@ static bool fileExists(const std::string& p) {
 
 static bool dirExists(const std::string& p) {
     struct stat st;
-    return stat(p.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
+    if (stat(p.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) {
+        return true;
+    }
+    DIR* d = opendir(p.c_str());
+    if (d) {
+        closedir(d);
+        return true;
+    }
+    return false;
 }
 
 static std::string toLower(std::string s) {
@@ -241,20 +251,26 @@ bool ThemeManager::ensureDirRecursive(const std::string& path) {
 
         // Skip root-like prefixes.
         if (cur == "sd:/" || cur == "fs:/" || cur == "fs:/vol/" || cur == "/") continue;
-        // Also skip device prefixes without trailing content handled later.
         if (cur.back() == '/' && (cur == "sd:/" || cur == "fs:/vol/external01/")) continue;
 
         std::string part = cur;
         if (part.size() > 1 && part.back() == '/') part.pop_back();
-        if (part.empty() || part == "sd:" || part == "fs:" || part == "fs:/vol") continue;
+        if (part.empty() || part == "sd:" || part == "fs:" || part == "fs:/vol" || part == "fs:/vol/external01") continue;
 
         if (!dirExists(part)) {
-            if (mkdir(part.c_str(), 0777) != 0 && !dirExists(part)) {
-                return false;
+            errno = 0;
+            if (mkdir(part.c_str(), 0777) != 0) {
+                if (errno != EEXIST && !dirExists(part)) {
+                    // Retry with 0755 in case devoptab rejects 0777 bits
+                    errno = 0;
+                    if (mkdir(part.c_str(), 0755) != 0 && errno != EEXIST && !dirExists(part)) {
+                        return false;
+                    }
+                }
             }
         }
     }
-    return dirExists(path) || (mkdir(path.c_str(), 0777) == 0) || dirExists(path);
+    return dirExists(path);
 }
 
 bool ThemeManager::copyFile(const std::string& src, const std::string& dst) {
@@ -360,7 +376,8 @@ bool ThemeManager::installTheme(const ThemeEntry& theme, bool activateAfter,
 
     if (dirExists(srcDir)) {
         if (!ensureDirRecursive(dstDir)) {
-            outError = "Failed to create theme image folder on SD card.";
+            int errNo = errno;
+            outError = "Failed to create theme folder (" + std::string(strerror(errNo)) + "): " + theme.imageFolder;
             return false;
         }
         DIR* d = opendir(srcDir.c_str());
