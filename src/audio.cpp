@@ -1,4 +1,5 @@
 #include "audio.hpp"
+#include "bootlog.hpp"
 #include <cstring>
 #include <algorithm>
 
@@ -33,9 +34,13 @@ bool AudioEngine::loadWav(const std::string& path, WavClip& out) {
 }
 
 bool AudioEngine::init(const std::string& audioDir) {
+    (void)audioDir;
+    bootLogLine("AUDIO", "SDL_InitSubSystem(AUDIO) begin");
     if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) {
+        bootLogLine("AUDIO", "SDL_InitSubSystem(AUDIO) FAILED");
         return false;
     }
+    bootLogLine("AUDIO", "SDL_InitSubSystem(AUDIO) done");
 
     SDL_AudioSpec want{};
     want.freq = 48000;
@@ -46,19 +51,29 @@ bool AudioEngine::init(const std::string& audioDir) {
     want.userdata = this;
 
     SDL_AudioSpec have{};
+    bootLogLine("AUDIO", "SDL_OpenAudioDevice begin");
     m_dev = SDL_OpenAudioDevice(nullptr, 0, &want, &have, 0);
     if (m_dev == 0) {
+        bootLogLine("AUDIO", "SDL_OpenAudioDevice FAILED");
         return false;
     }
+    bootLogLine("AUDIO", "SDL_OpenAudioDevice done (device left paused, clips deferred)");
+    return true;
+}
 
+bool AudioEngine::loadClips(const std::string& audioDir) {
+    if (m_dev == 0 || m_clipsLoaded) return m_clipsLoaded;
+    bootLogLine("AUDIO", (std::string("loadClips begin dir=") + audioDir).c_str());
     loadWav(audioDir + "/bgm.wav", m_bgm);
+    bootLogLine("AUDIO", "bgm.wav loaded");
     loadWav(audioDir + "/sfx_move.wav", m_sfx[(int)SfxId::Move]);
     loadWav(audioDir + "/sfx_tab.wav", m_sfx[(int)SfxId::Tab]);
     loadWav(audioDir + "/sfx_select.wav", m_sfx[(int)SfxId::Select]);
     loadWav(audioDir + "/sfx_back.wav", m_sfx[(int)SfxId::Back]);
     loadWav(audioDir + "/sfx_success.wav", m_sfx[(int)SfxId::Success]);
     loadWav(audioDir + "/sfx_error.wav", m_sfx[(int)SfxId::Error]);
-
+    bootLogLine("AUDIO", "all clips loaded, unpausing device");
+    m_clipsLoaded = true;
     SDL_PauseAudioDevice(m_dev, 0);
     return true;
 }

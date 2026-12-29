@@ -1,5 +1,6 @@
 #include "theme_manager.hpp"
 #include "ui.hpp"
+#include "bootlog.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -12,13 +13,7 @@
 #endif
 
 static void writeMainLog(const char* msg) {
-    FILE* f = fopen("sd:/wiiu/apps/loaderthemes_boot.log", "w");
-    if (!f) f = fopen("fs:/vol/external01/wiiu/apps/loaderthemes_boot.log", "w");
-    if (f) {
-        fprintf(f, "%s\n", msg);
-        fflush(f);
-        fclose(f);
-    }
+    bootLogTruncate("MAIN", msg);
 }
 
 #ifdef __WIIU__
@@ -67,13 +62,22 @@ int main(int argc, char* argv[]) {
     (void)argc;
     (void)argv;
 
+    // Truncate the boot log BEFORE any init work. Previously this ran after
+    // mgr.init(), which erased the [THEME] lines of the current run and made
+    // a hang inside ThemeManager::init indistinguishable from an old run.
+    writeMainLog("LoaderThemes starting");
+
     ThemeManager mgr;
+    bootLogLine("MAIN", "ThemeManager::init() begin");
     mgr.init();
-    writeMainLog("[MAIN] LoaderThemes starting");
+    bootLogLine("MAIN", "ThemeManager::init() done");
 
     LoaderThemesUI ui;
+    bootLogLine("MAIN", "LoaderThemesUI::init() begin");
     if (ui.init(&mgr)) {
+        bootLogLine("MAIN", "LoaderThemesUI::init() done, entering run loop");
         ui.run();
+        bootLogLine("MAIN", "run loop exited");
     } else {
 #ifdef __WIIU__
         showFatalErrorScreen(ui.lastError());

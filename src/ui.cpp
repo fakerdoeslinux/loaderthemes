@@ -1,4 +1,5 @@
 #include "ui.hpp"
+#include "bootlog.hpp"
 #include <SDL2/SDL_image.h>
 #include <algorithm>
 #include <cstdio>
@@ -35,13 +36,7 @@ static const int PANE_W        = 840;
 static const int PANE_H        = 588;
 
 static void bootLog(const char* msg) {
-    FILE* f = fopen("sd:/wiiu/apps/loaderthemes_boot.log", "a");
-    if (!f) f = fopen("fs:/vol/external01/wiiu/apps/loaderthemes_boot.log", "a");
-    if (f) {
-        fprintf(f, "%s\n", msg);
-        fflush(f);
-        fclose(f);
-    }
+    bootLogLine("UI", msg);
 }
 
 static SDL_Texture* loadTex(SDL_Renderer* r, const std::string& path) {
@@ -75,20 +70,26 @@ bool LoaderThemesUI::init(ThemeManager* mgr) {
         return false;
     }
 
+    bootLog("[UI] SDL_Init(VIDEO) done");
+    bootLog("[UI] SDL_InitSubSystem(JOYSTICK) begin");
     if (SDL_InitSubSystem(SDL_INIT_JOYSTICK) != 0) {
         bootLog((std::string("[UI] WARN joystick: ") + SDL_GetError()).c_str());
     }
+    bootLog("[UI] SDL_InitSubSystem(GAMECONTROLLER) begin");
     if (SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) != 0) {
         bootLog((std::string("[UI] WARN gamecontroller: ") + SDL_GetError()).c_str());
     }
 
+    bootLog("[UI] IMG_Init begin");
     int imgFlags = IMG_Init(IMG_INIT_PNG | IMG_INIT_JPG);
     if ((imgFlags & IMG_INIT_PNG) == 0) {
         bootLog((std::string("[UI] WARN IMG_Init: ") + IMG_GetError()).c_str());
     }
+    bootLog("[UI] TTF_Init begin");
     if (TTF_Init() != 0) {
         bootLog((std::string("[UI] WARN TTF_Init: ") + TTF_GetError()).c_str());
     }
+    bootLog("[UI] IMG/TTF init done");
 
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
 
@@ -112,9 +113,11 @@ bool LoaderThemesUI::init(ThemeManager* mgr) {
         return false;
     }
 
+    bootLog("[UI] Window+renderer done");
     SDL_RenderSetLogicalSize(m_renderer, SCREEN_W, SCREEN_H);
     SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
 
+    bootLog("[UI] Opening SDL gamepads begin");
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
         if (!m_pad && SDL_IsGameController(i)) {
             m_pad = SDL_GameControllerOpen(i);
@@ -126,16 +129,20 @@ bool LoaderThemesUI::init(ThemeManager* mgr) {
 
     const std::string& cr = m_mgr->contentRoot();
     bootLog((std::string("[UI] contentRoot = ") + cr).c_str());
+    bootLog("[UI] Opening fonts begin");
     m_fontTitle   = TTF_OpenFont((cr + "/fonts/Inter-Bold.ttf").c_str(), 26);
     m_fontHeading = TTF_OpenFont((cr + "/fonts/Inter-SemiBold.ttf").c_str(), 18);
     m_fontBody    = TTF_OpenFont((cr + "/fonts/Inter-Medium.ttf").c_str(), 15);
     m_fontCaption = TTF_OpenFont((cr + "/fonts/Inter-Regular.ttf").c_str(), 13);
+    bootLog("[UI] Fonts done");
 
+    bootLog("[UI] Loading images begin");
     m_iconTex     = loadTex(m_renderer, cr + "/images/app_icon.png");
     m_miiFakerTex = loadTex(m_renderer, cr + "/images/mii_fakerhog.png");
     m_miiAveryTex = loadTex(m_renderer, cr + "/images/mii_avery.png");
     m_deepmindTex = loadTex(m_renderer, cr + "/images/deepmind_logo.png");
     m_openbotTex  = loadTex(m_renderer, cr + "/images/openbot_logo.png");
+    bootLog("[UI] Images done");
 
     // Create a crisp, hardware-accelerated Wii-style pointer cursor texture (32x36)
     {
@@ -166,20 +173,30 @@ bool LoaderThemesUI::init(ThemeManager* mgr) {
         }
     }
 
+    bootLog("[UI] Cursor texture done");
 #ifdef __WIIU__
+    // Controller setup order matters on CafeOS: KPADInit first, then a
+    // single KPADSetMaxControllers(4) (it was previously called inside the
+    // per-channel loop, once per channel), then enable IR/DPD per channel.
+    bootLog("[UI] KPADInit begin");
     KPADInit();
+    bootLog("[UI] KPADInit done");
+    KPADSetMaxControllers(4);
+    bootLog("[UI] KPADSetMaxControllers(4) done");
     WPADEnableURCC(1);
-    // Enable IR/DPD sensor-bar pointer on all 4 Wii Remote channels
+    bootLog("[UI] WPADEnableURCC done");
     for (int ch = 0; ch < 4; ++ch) {
+        bootLog((std::string("[UI] KPAD channel setup ch=") + std::to_string(ch)).c_str());
         KPADEnableDPD((KPADChan)ch);
         KPADSetPosParam((KPADChan)ch, 0.05f, 0.5f);
-        KPADSetMaxControllers(4);
     }
+    bootLog("[UI] KPAD channels done");
 #endif
-    if (!m_audio.init(cr + "/audio")) {
-        bootLog("[UI] WARN audio init failed");
+    m_audioDir = cr + "/audio";
+    if (!m_audio.init(m_audioDir)) {
+        bootLog("[UI] WARN audio init failed (UI continues silently)");
     }
-    bootLog("[UI] Init complete!");
+    bootLog("[UI] Init complete! (audio clips deferred until after first frame)");
 
     return true;
 }
@@ -226,9 +243,22 @@ void LoaderThemesUI::shutdown() {
 }
 
 void LoaderThemesUI::run() {
+    bootLog("[UI] run loop begin");
     while (m_running) {
         handleEvents();
         render();
+        if (!m_firstFrameDone) {
+            m_firstFrameDone = true;
+            bootLog("[UI] first frame presented");
+            // Audio clips (3 MB BGM + SFX from the .wuhb romfs) load only
+            // now, after the UI is on screen, so a slow romfs read can no
+            // longer look like a frozen/black startup.
+            if (!m_audioClipsLoaded) {
+                m_audioClipsLoaded = true;
+                m_audio.loadClips(m_audioDir);
+                bootLog("[UI] deferred audio clips done");
+            }
+        }
     }
 }
 

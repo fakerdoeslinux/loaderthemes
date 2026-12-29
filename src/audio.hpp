@@ -27,8 +27,13 @@ struct ActiveVoice {
 
 class AudioEngine {
 public:
+    // Opens the audio device only (kept paused). WAV decoding/loading is
+    // deferred to loadClips() so a slow .wuhb romfs read can never block
+    // the first frame from appearing on screen.
     bool init(const std::string& audioDir);
+    bool loadClips(const std::string& audioDir);
     void shutdown();
+    bool clipsLoaded() const { return m_clipsLoaded; }
 
     void playSfx(SfxId id);
     void toggleBgmMute();
@@ -36,6 +41,7 @@ public:
 
 private:
     SDL_AudioDeviceID m_dev = 0;
+    bool m_clipsLoaded = false;
     WavClip m_bgm;
     uint32_t m_bgmPos = 0;
     bool m_bgmMuted = false;

@@ -1,5 +1,7 @@
 #include "theme_manager.hpp"
+#include "bootlog.hpp"
 #include <whb/sdcard.h>
+#include <unordered_set>
 #include <dirent.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -16,17 +18,7 @@
 #endif
 
 void ThemeManager::logDiag(const std::string& msg) const {
-    FILE* f = nullptr;
-    if (!m_sdRoot.empty()) {
-        f = fopen((m_sdRoot + "/wiiu/apps/loaderthemes_boot.log").c_str(), "a");
-    }
-    if (!f) f = fopen("fs:/vol/external01/wiiu/apps/loaderthemes_boot.log", "a");
-    if (!f) f = fopen("sd:/wiiu/apps/loaderthemes_boot.log", "a");
-    if (f) {
-        fprintf(f, "[THEME] %s\n", msg.c_str());
-        fflush(f);
-        fclose(f);
-    }
+    bootLogLine("THEME", msg.c_str());
 }
 
 static std::string toFsaPath(const std::string& path) {
@@ -44,16 +36,10 @@ static bool fileExists(const std::string& p) {
 }
 
 static bool dirExists(const std::string& p) {
+    // Stat only: the old opendir() fallback re-opened directories on every
+    // failed stat, which is needlessly slow on the .wuhb romfs mount.
     struct stat st;
-    if (stat(p.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) {
-        return true;
-    }
-    DIR* d = opendir(p.c_str());
-    if (d) {
-        closedir(d);
-        return true;
-    }
-    return false;
+    return stat(p.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
 }
 
 static std::string toLower(std::string s) {
@@ -77,6 +63,7 @@ static bool isSafeFileName(const std::string& name) {
 }
 
 bool ThemeManager::init() {
+    logDiag("init: WHBMountSdCard begin");
     if (WHBMountSdCard()) {
         const char* mp = WHBGetSdCardMountPath();
         if (mp && mp[0]) {
@@ -121,9 +108,19 @@ bool ThemeManager::init() {
 
     logDiag("init sdRoot=" + m_sdRoot + " fsaRoot=" + m_fsaRoot +
             " contentRoot=" + m_contentRoot + " themeDir=" + m_themeDir);
+    logDiag("init: readActiveTheme begin");
     readActiveTheme();
+    logDiag("init: readActiveTheme done active=" + m_activeThemFile);
+    logDiag("init: scanInstalled begin");
     scanInstalled();
+    logDiag("init: scanInstalled done count=" + std::to_string(m_installed.size()));
+    // The catalog was previously only loaded on manual refresh, leaving the
+    // Store tab empty at boot. Loading the manifest is one small file.
+    logDiag("init: loadCatalog begin");
+    loadCatalog();
+    logDiag("init: loadCatalog done count=" + std::to_string(m_catalog.size()));
     syncStatusFlags();
+    logDiag("init: done");
     return true;
 }
 
@@ -146,9 +143,13 @@ void ThemeManager::readActiveTheme() {
     m_activeThemFile.clear();
     if (!m_sdMounted || !fileExists(m_cfgPath)) return;
 
-    std::ifstream in(m_cfgPath);
-    std::string line;
-    while (std::getline(in, line)) {
+    // Plain C stdio instead of std::ifstream: iostream setup on the Wii U
+    // fatfs devoptab paths was a prime suspect for the startup stall.
+    FILE* f = fopen(m_cfgPath.c_str(), "r");
+    if (!f) return;
+    char buf[1024];
+    while (fgets(buf, sizeof(buf), f)) {
+        std::string line(buf);
         auto pos = line.find('=');
         if (pos == std::string::npos) continue;
         std::string key = trim(line.substr(0, pos));
@@ -159,16 +160,18 @@ void ThemeManager::readActiveTheme() {
             break;
         }
     }
+    fclose(f);
 }
 
 void ThemeManager::loadCatalog() {
     m_catalog.clear();
     std::string manifest = m_contentRoot + "/themes/manifest.tsv";
-    std::ifstream in(manifest);
-    if (!in.is_open()) return;
+    FILE* mf = fopen(manifest.c_str(), "r");
+    if (!mf) return;
 
-    std::string line;
-    while (std::getline(in, line)) {
+    char buf[2048];
+    while (fgets(buf, sizeof(buf), mf)) {
+        std::string line(buf);
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
         std::vector<std::string> cols;
@@ -194,14 +197,16 @@ void ThemeManager::loadCatalog() {
         t.source = (cols.size() >= 7 && !cols[6].empty()) ? cols[6] : "Avery's Drive";
         m_catalog.push_back(t);
     }
+    fclose(mf);
 }
 
 bool ThemeManager::parseThemHeader(const std::string& path, ThemeEntry& out) {
-    std::ifstream in(path);
-    if (!in.is_open()) return false;
-    std::string line;
+    FILE* f = fopen(path.c_str(), "r");
+    if (!f) return false;
+    char buf[1024];
     int linesRead = 0;
-    while (std::getline(in, line) && linesRead < 40) {
+    while (linesRead < 40 && fgets(buf, sizeof(buf), f)) {
+        std::string line(buf);
         linesRead++;
         auto extract = [&](const char* prefix, std::string& dst) {
             auto p = line.find(prefix);
@@ -220,6 +225,7 @@ bool ThemeManager::parseThemHeader(const std::string& path, ThemeEntry& out) {
         if (out.author.empty()) extract("Theme-Team:", out.author);
         extract("Theme-Version:", out.version);
     }
+    fclose(f);
     return true;
 }
 
@@ -229,6 +235,25 @@ void ThemeManager::scanInstalled() {
 
     DIR* d = opendir(m_themeDir.c_str());
     if (!d) return;
+
+    // List the bundled previews directory ONCE. The old code stat()ed the
+    // .wuhb romfs mount per theme (and per install-status check), which is
+    // the slow path that made startup feel hung on real hardware.
+    std::unordered_set<std::string> fastPreviews;
+    {
+        std::string prevDir = m_contentRoot + "/previews";
+        DIR* pd = opendir(prevDir.c_str());
+        if (pd) {
+            struct dirent* pe;
+            while ((pe = readdir(pd)) != nullptr) {
+                std::string pn = pe->d_name;
+                auto dot = pn.find_last_of('.');
+                if (dot != std::string::npos) fastPreviews.insert(pn.substr(0, dot));
+            }
+            closedir(pd);
+        }
+        logDiag("scanInstalled: previews dir listed count=" + std::to_string(fastPreviews.size()));
+    }
 
     struct dirent* ent;
     while ((ent = readdir(d)) != nullptr) {
@@ -253,7 +278,7 @@ void ThemeManager::scanInstalled() {
             if (!std::isalnum((unsigned char)ch) && ch != '.' && ch != '_' && ch != '-') ch = '_';
         }
         std::string fastPrev = m_contentRoot + "/previews/" + safeStem + ".jpg";
-        if (fileExists(fastPrev)) {
+        if (fastPreviews.count(safeStem)) {
             t.previewPath = fastPrev;
         } else if (dirExists(folderPath)) {
             const char* cands[] = {
@@ -270,6 +295,7 @@ void ThemeManager::scanInstalled() {
         }
         t.isInstalled = true;
         m_installed.push_back(t);
+        logDiag("scanInstalled: parsed " + name);
     }
     closedir(d);
 
@@ -279,8 +305,12 @@ void ThemeManager::scanInstalled() {
 }
 
 void ThemeManager::syncStatusFlags() {
+    // Match against the already-scanned installed list instead of stat()ing
+    // the SD card once per catalog entry.
+    std::unordered_set<std::string> installedLow;
+    for (auto& ins : m_installed) installedLow.insert(toLower(ins.themFile));
     for (auto& c : m_catalog) {
-        c.isInstalled = fileExists(m_themeDir + "/" + c.themFile);
+        c.isInstalled = installedLow.count(toLower(c.themFile)) > 0;
         c.isActive = (!m_activeThemFile.empty() && toLower(c.themFile) == toLower(m_activeThemFile));
     }
     for (auto& ins : m_installed) {

@@ -66,6 +66,10 @@ private:
     Uint32 m_lastScrollTick = 0;
     bool m_toastError = false;
 
+    std::string m_audioDir;
+    bool m_audioClipsLoaded = false;
+    bool m_firstFrameDone = false;
+
     bool m_installing = false;
     int m_progDone = 0;
     int m_progTotal = 1;
