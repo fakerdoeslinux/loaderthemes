@@ -183,7 +183,11 @@ void ThemeManager::loadCatalog() {
         t.themFile    = cols[3];
         t.imageFolder = cols[4];
         if (cols.size() >= 6 && !cols[5].empty()) {
-            t.previewPath = m_contentRoot + "/themes/" + cols[5];
+            if (cols[5].rfind("previews/", 0) == 0) {
+                t.previewPath = m_contentRoot + "/" + cols[5];
+            } else {
+                t.previewPath = m_contentRoot + "/themes/" + cols[5];
+            }
         }
         t.source = (cols.size() >= 7 && !cols[6].empty()) ? cols[6] : "Avery's Drive";
         m_catalog.push_back(t);
@@ -240,11 +244,26 @@ void ThemeManager::scanInstalled() {
             t.imageFolder = name.substr(0, name.size() - 5);
         }
         std::string folderPath = m_themeDir + "/" + t.imageFolder;
-        if (dirExists(folderPath)) {
-            if (fileExists(folderPath + "/wbackground.png")) {
-                t.previewPath = folderPath + "/wbackground.png";
-            } else if (fileExists(folderPath + "/background.png")) {
-                t.previewPath = folderPath + "/background.png";
+        // Prefer fast 480x270 JPEG preview from content if available (59.9 FPS)
+        std::string stem = name.substr(0, name.size() - 5);
+        std::string safeStem = stem;
+        for (char& ch : safeStem) {
+            if (!std::isalnum((unsigned char)ch) && ch != '.' && ch != '_' && ch != '-') ch = '_';
+        }
+        std::string fastPrev = m_contentRoot + "/previews/" + safeStem + ".jpg";
+        if (fileExists(fastPrev)) {
+            t.previewPath = fastPrev;
+        } else if (dirExists(folderPath)) {
+            const char* cands[] = {
+                "wbackground.png", "background.png", "bg.png",
+                "theme_preview.png", "theme_preview_480p.png",
+                "wsettings_background.png", "settings_background.png", "bg_browser.png"
+            };
+            for (const char* cand : cands) {
+                if (fileExists(folderPath + "/" + cand)) {
+                    t.previewPath = folderPath + "/" + cand;
+                    break;
+                }
             }
         }
         t.isInstalled = true;

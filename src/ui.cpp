@@ -198,7 +198,7 @@ SDL_Texture* LoaderThemesUI::getThumbTexture(const std::string& path) {
     auto it = m_thumbCache.find(path);
     if (it != m_thumbCache.end()) return it->second;
 
-    if (m_thumbOrder.size() >= 16) {
+    if (m_thumbOrder.size() >= 48) {
         std::string oldest = m_thumbOrder.front();
         m_thumbOrder.erase(m_thumbOrder.begin());
         auto oit = m_thumbCache.find(oldest);
@@ -225,6 +225,7 @@ void LoaderThemesUI::moveListSelection(int delta) {
     idx = std::max(0, std::min((int)list.size() - 1, idx + delta));
     if (idx < scroll) scroll = idx;
     if (idx >= scroll + VIS_ROWS) scroll = idx - VIS_ROWS + 1;
+    m_lastScrollTick = SDL_GetTicks();
 }
 
 void LoaderThemesUI::handleActionA() {
@@ -303,11 +304,11 @@ void LoaderThemesUI::handleTouch(int x, int y) {
         return;
     }
 
-    // Top bar tabs: x in [480, 960], y in [12, 56]
+    // Top bar tabs: x in [576, 972], y in [12, 56]
     if (y >= 10 && y <= 60) {
-        if (x >= 480 && x < 640) { switchTab(AppTab::Store); return; }
-        if (x >= 640 && x < 800) { switchTab(AppTab::Installed); return; }
-        if (x >= 800 && x < 960) { switchTab(AppTab::Credits); return; }
+        if (x >= 576 && x < 708) { switchTab(AppTab::Store); return; }
+        if (x >= 708 && x < 840) { switchTab(AppTab::Installed); return; }
+        if (x >= 840 && x < 972) { switchTab(AppTab::Credits); return; }
     }
 
     if (m_tab == AppTab::Credits) return;
@@ -326,13 +327,13 @@ void LoaderThemesUI::handleTouch(int x, int y) {
         return;
     }
 
-    // Right pane primary action button: x in [432, 742], y in [604, 650]
-    if (x >= 432 && x <= 742 && y >= 604 && y <= 650) {
+    // Right pane primary action button: x in [432, 742], y in [580, 624]
+    if (x >= 432 && x <= 742 && y >= 580 && y <= 624) {
         handleActionA();
         return;
     }
-    // Right pane secondary action button: x in [760, 1020], y in [604, 650]
-    if (x >= 760 && x <= 1020 && y >= 604 && y <= 650) {
+    // Right pane secondary action button: x in [760, 1020], y in [580, 624]
+    if (x >= 760 && x <= 1020 && y >= 580 && y <= 624) {
         handleActionX();
         return;
     }
@@ -509,28 +510,28 @@ void LoaderThemesUI::renderTopBar() {
     fillRectRGBA(m_renderer, 0, 0, SCREEN_W, 68, COL_TOPBAR.r, COL_TOPBAR.g, COL_TOPBAR.b, 255);
     fillRectRGBA(m_renderer, 0, 67, SCREEN_W, 1, 255, 255, 255, 24);
 
-    // Leave top-left (x: 0..240) clear for Aroma FPS/battery/clock overlay
+    // Leave top-left (x: 0..330) completely clear for Aroma FPS/battery/clock HUD
     if (m_iconTex) {
-        SDL_Rect r{ 252, 15, 38, 38 };
+        SDL_Rect r{ 340, 16, 36, 36 };
         SDL_RenderCopy(m_renderer, m_iconTex, nullptr, &r);
     }
-    drawText(m_fontTitle, "LoaderThemes", 300, 18, COL_TEXT);
+    drawText(m_fontTitle, "LoaderThemes", 386, 18, COL_TEXT);
 
     const char* labels[3] = { "Theme Store", "Installed", "Credits" };
-    drawSharpBox(480, 12, 480, 44, COL_SURFACE, COL_BORDER);
+    drawSharpBox(576, 12, 396, 44, COL_SURFACE, COL_BORDER);
     for (int i = 0; i < 3; ++i) {
-        int tx = 482 + i * 159;
+        int tx = 578 + i * 131;
         bool active = ((int)m_tab == i);
         if (active) {
-            fillRectRGBA(m_renderer, tx, 14, 158, 40, COL_ACCENT.r, COL_ACCENT.g, COL_ACCENT.b, 255);
+            fillRectRGBA(m_renderer, tx, 14, 130, 40, COL_ACCENT.r, COL_ACCENT.g, COL_ACCENT.b, 255);
         }
-        drawText(m_fontBody, labels[i], tx + 79, 24, active ? SDL_Color{255,255,255,255} : COL_TEXT_MUTED, 0, true);
+        drawText(m_fontBody, labels[i], tx + 65, 24, active ? SDL_Color{255,255,255,255} : COL_TEXT_MUTED, 0, true);
     }
 
     std::string act = m_mgr->activeThemFile().empty() ? "None" : m_mgr->activeThemFile();
     if (act.size() > 18) act = act.substr(0, 15) + "...";
-    drawSharpBox(980, 15, 268, 38, COL_SURFACE, {66, 133, 244, 120});
-    drawText(m_fontCaption, "Active: " + act, 1114, 26, COL_ACCENT_HI, 0, true);
+    drawSharpBox(992, 15, 256, 38, COL_SURFACE, {66, 133, 244, 120});
+    drawText(m_fontCaption, "Active: " + act, 1120, 26, COL_ACCENT_HI, 0, true);
 }
 
 void LoaderThemesUI::renderTwoPane(const std::vector<ThemeEntry>& list, int& idx, int& scroll, bool isStore) {
@@ -583,47 +584,57 @@ void LoaderThemesUI::renderTwoPane(const std::vector<ThemeEntry>& list, int& idx
     const ThemeEntry& cur = list[idx];
     drawSharpBox(PANE_X, PANE_Y, PANE_W, PANE_H, COL_SURFACE, COL_BORDER);
 
-    // Widescreen preview image inside right pane
-    drawSharpBox(PANE_X + 24, PANE_Y + 22, PANE_W - 48, 368, { 16, 17, 20, 255 }, COL_BORDER);
-    SDL_Texture* prevTex = getThumbTexture(cur.previewPath);
+    // Widescreen preview image inside right pane (debounced + fast 480x270 JPEG for 59.9 FPS lock)
+    drawSharpBox(PANE_X + 24, PANE_Y + 20, PANE_W - 48, 356, { 16, 17, 20, 255 }, COL_BORDER);
+    SDL_Texture* prevTex = nullptr;
+    if (!cur.previewPath.empty()) {
+        auto cit = m_thumbCache.find(cur.previewPath);
+        if (cit != m_thumbCache.end()) {
+            prevTex = cit->second;
+        } else if (SDL_GetTicks() - m_lastScrollTick >= 80) {
+            prevTex = getThumbTexture(cur.previewPath);
+        }
+    }
     if (prevTex) {
-        SDL_Rect pr{ PANE_X + 25, PANE_Y + 23, PANE_W - 50, 366 };
+        SDL_Rect pr{ PANE_X + 25, PANE_Y + 21, PANE_W - 50, 354 };
         SDL_RenderCopy(m_renderer, prevTex, nullptr, &pr);
+    } else if (cur.previewPath.empty()) {
+        drawText(m_fontHeading, "No Preview Image Available", PANE_X + PANE_W / 2, PANE_Y + 188, COL_TEXT_MUTED, 0, true);
     } else {
-        drawText(m_fontHeading, "No Preview Image Available", PANE_X + PANE_W / 2, PANE_Y + 196, COL_TEXT_MUTED, 0, true);
+        drawText(m_fontCaption, "Loading preview...", PANE_X + PANE_W / 2, PANE_Y + 190, COL_TEXT_MUTED, 0, true);
     }
 
     // Theme counter badge
     std::string countStr = std::to_string(idx + 1) + " / " + std::to_string(list.size());
-    drawSharpBox(PANE_X + PANE_W - 116, PANE_Y + 408, 92, 28, COL_TOPBAR, COL_BORDER);
-    drawText(m_fontCaption, countStr, PANE_X + PANE_W - 70, PANE_Y + 414, COL_TEXT_MUTED, 0, true);
+    drawSharpBox(PANE_X + PANE_W - 116, PANE_Y + 392, 92, 28, COL_TOPBAR, COL_BORDER);
+    drawText(m_fontCaption, countStr, PANE_X + PANE_W - 70, PANE_Y + 398, COL_TEXT_MUTED, 0, true);
 
     // Metadata
     std::string pTitle = cur.title;
     if (pTitle.size() > 38) pTitle = pTitle.substr(0, 35) + "...";
-    drawText(m_fontTitle, pTitle, PANE_X + 24, PANE_Y + 406, COL_TEXT);
-    drawText(m_fontBody, "Creator: " + cur.author + "   •   Version: " + cur.version, PANE_X + 24, PANE_Y + 444, COL_TEXT_MUTED, 680);
+    drawText(m_fontTitle, pTitle, PANE_X + 24, PANE_Y + 390, COL_TEXT);
+    drawText(m_fontBody, "Creator: " + cur.author + "   •   Version: " + cur.version, PANE_X + 24, PANE_Y + 426, COL_TEXT_MUTED, 680);
 
     std::string srcLine = "Source: " + (cur.source.empty() ? "Local SD Card" : cur.source);
     if (srcLine.size() > 86) srcLine = srcLine.substr(0, 83) + "...";
-    drawText(m_fontCaption, srcLine, PANE_X + 24, PANE_Y + 474, COL_ACCENT_HI);
-    drawText(m_fontCaption, "Install Path: sd:/apps/usbloader_gx/theme/" + cur.themFile, PANE_X + 24, PANE_Y + 494, COL_TEXT_MUTED);
+    drawText(m_fontCaption, srcLine, PANE_X + 24, PANE_Y + 454, COL_ACCENT_HI);
+    drawText(m_fontCaption, "Install Path: sd:/apps/usbloader_gx/theme/" + cur.themFile, PANE_X + 24, PANE_Y + 474, COL_TEXT_MUTED);
 
-    // Primary & Secondary Sharp Action Buttons
+    // Primary & Secondary Sharp Action Buttons (cleanly above toast area)
     if (isStore) {
-        drawSharpBox(432, 604, 310, 46, COL_ACCENT, COL_ACCENT_HI);
+        drawSharpBox(432, 580, 310, 44, COL_ACCENT, COL_ACCENT_HI);
         drawText(m_fontBody, cur.isInstalled ? "Reinstall & Activate  (A)" : "Install & Activate  (A)",
-                 587, 618, { 255, 255, 255, 255 }, 0, true);
+                 587, 593, { 255, 255, 255, 255 }, 0, true);
 
-        drawSharpBox(760, 604, 260, 46, COL_SURFACE_HI, COL_BORDER);
-        drawText(m_fontBody, "Activate Only  (X)", 890, 618, cur.isInstalled ? COL_TEXT : COL_TEXT_MUTED, 0, true);
+        drawSharpBox(760, 580, 260, 44, COL_SURFACE_HI, COL_BORDER);
+        drawText(m_fontBody, "Activate Only  (X)", 890, 593, cur.isInstalled ? COL_TEXT : COL_TEXT_MUTED, 0, true);
     } else {
-        drawSharpBox(432, 604, 310, 46, COL_EMERALD, { 129, 201, 149, 255 });
+        drawSharpBox(432, 580, 310, 44, COL_EMERALD, { 129, 201, 149, 255 });
         drawText(m_fontBody, cur.isActive ? "Currently Active  (A)" : "Set Active Theme  (A)",
-                 587, 618, { 255, 255, 255, 255 }, 0, true);
+                 587, 593, { 255, 255, 255, 255 }, 0, true);
 
-        drawSharpBox(760, 604, 260, 46, COL_SURFACE_HI, COL_BORDER);
-        drawText(m_fontBody, "Refresh SD List  (X)", 890, 618, COL_TEXT, 0, true);
+        drawSharpBox(760, 580, 260, 44, COL_SURFACE_HI, COL_BORDER);
+        drawText(m_fontBody, "Refresh SD List  (X)", 890, 593, COL_TEXT, 0, true);
     }
 
     drawText(m_fontCaption, "Up/Down: Browse   •   Left/Right: Page   •   A: Install & Activate   •   L/R: Switch Tab   •   +: Exit",
@@ -714,8 +725,8 @@ void LoaderThemesUI::renderToast() {
     if (m_toastMsg.empty() || SDL_GetTicks() > m_toastUntil) return;
     SDL_Color fill = m_toastError ? SDL_Color{185, 28, 28, 240} : COL_EMERALD;
     SDL_Color bord = m_toastError ? SDL_Color{248, 113, 113, 255} : SDL_Color{129, 201, 149, 255};
-    drawSharpBox(340, 636, 600, 42, fill, bord);
-    drawText(m_fontBody, m_toastMsg, 640, 647, {255, 255, 255, 255}, 0, true, false);
+    drawSharpBox(340, 634, 600, 38, fill, bord);
+    drawText(m_fontBody, m_toastMsg, 640, 643, {255, 255, 255, 255}, 0, true, false);
 }
 
 void LoaderThemesUI::render() {

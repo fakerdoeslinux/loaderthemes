@@ -60,6 +60,7 @@ private:
     std::string m_toastMsg;
     std::string m_lastError;
     Uint32 m_toastUntil = 0;
+    Uint32 m_lastScrollTick = 0;
     bool m_toastError = false;
 
     bool m_installing = false;

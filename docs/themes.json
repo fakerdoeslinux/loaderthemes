@@ -4,8 +4,8 @@
     "author": "jw",
     "version": "1.2",
     "themFile": "AccurateWiiMenu.them",
-    "folder": "Accurate Wii Menu",
-    "preview": "",
+    "folder": "AccurateWiiMenu",
+    "preview": "assets/previews/AccurateWiiMenu.png",
     "source": "gbatemp.net/download/accurate-wii-menu-usbloader-gx-theme.38994"
   },
   {
@@ -13,8 +13,8 @@
     "author": "jw",
     "version": "1.2",
     "themFile": "AccurateWiiMenuWidescreen.them",
-    "folder": "Accurate Wii Menu Widescreen",
-    "preview": "",
+    "folder": "AccurateWiiMenuWidescreen",
+    "preview": "assets/previews/AccurateWiiMenuWidescreen.png",
     "source": "gbatemp.net/download/accurate-wii-menu-usbloader-gx-theme.38994"
   },
   {
@@ -41,7 +41,7 @@
     "version": "3",
     "themFile": "E darkclarityv2.them",
     "folder": "Dark Clarity v2",
-    "preview": "assets/previews/Dark_Clarity_v2.png",
+    "preview": "assets/previews/E_darkclarityv2.png",
     "source": "Avery's Drive (drive.google.com)"
   },
   {
@@ -68,7 +68,7 @@
     "version": "1",
     "themFile": "KentuckyWildcats.them",
     "folder": "Kentucky Wildcats",
-    "preview": "assets/previews/Kentucky_Wildcats.png",
+    "preview": "assets/previews/KentuckyWildcats.png",
     "source": "gbatemp.net/download/usb-loader-gx-theme-kentucky-wildcats.36062"
   },
   {
@@ -95,7 +95,7 @@
     "version": "1",
     "themFile": "S MaterialDark.them",
     "folder": "MaterialDark",
-    "preview": "assets/previews/MaterialDark.png",
+    "preview": "assets/previews/S_MaterialDark.png",
     "source": "Avery's Drive (drive.google.com)"
   },
   {
@@ -130,8 +130,8 @@
     "author": "IanMoises",
     "version": "2",
     "themFile": "VanillaX10jp.them",
-    "folder": "VanillaX10jpn",
-    "preview": "",
+    "folder": "VanillaX10jp",
+    "preview": "assets/previews/VanillaX10jp.png",
     "source": "gbatemp.net/download/usb-loader-gx-theme-vanillax.39151"
   },
   {
@@ -149,7 +149,7 @@
     "version": "1",
     "themFile": "ZZ Z Z DarkGXRed.them",
     "folder": "DarkGXRed",
-    "preview": "assets/previews/DarkGXRed.png",
+    "preview": "assets/previews/ZZ_Z_Z_DarkGXRed.png",
     "source": "Avery's Drive (drive.google.com)"
   },
   {
@@ -158,7 +158,7 @@
     "version": "4",
     "themFile": "ZZZZZZZQuartz.them",
     "folder": "Quartz",
-    "preview": "assets/previews/Quartz.png",
+    "preview": "assets/previews/ZZZZZZZQuartz.png",
     "source": "Avery's Drive (drive.google.com)"
   },
   {
@@ -184,8 +184,8 @@
     "author": "_Kin_",
     "version": "10",
     "themFile": "crt_tv_gx-v40.them",
-    "folder": "CRT_TV_GX-v40",
-    "preview": "",
+    "folder": "crt_tv_gx-v40",
+    "preview": "assets/previews/crt_tv_gx-v40.png",
     "source": "nintendomos.blogspot.com/2019/04/colecao-temas-para-usb-loader-gx.html"
   },
   {
@@ -193,8 +193,8 @@
     "author": "Kirbeast",
     "version": "1.0",
     "themFile": "dark_kirbeast.them",
-    "folder": "dark",
-    "preview": "",
+    "folder": "dark_kirbeast",
+    "preview": "assets/previews/dark_kirbeast.png",
     "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
   },
   {
@@ -203,7 +203,7 @@
     "version": "Example",
     "themFile": "darkcity.them",
     "folder": "Example",
-    "preview": "assets/previews/Example.png",
+    "preview": "assets/previews/darkcity.png",
     "source": "archive.org/details/darkcity_202506"
   },
   {
@@ -211,8 +211,8 @@
     "author": "Kirbeast",
     "version": "1.0",
     "themFile": "darkgreen_kirbeast.them",
-    "folder": "darkgreen",
-    "preview": "",
+    "folder": "darkgreen_kirbeast",
+    "preview": "assets/previews/darkgreen_kirbeast.png",
     "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
   },
   {
@@ -229,8 +229,8 @@
     "author": "Kirbeast",
     "version": "1.0",
     "themFile": "darkorange_kirbeast.them",
-    "folder": "darkorange",
-    "preview": "",
+    "folder": "darkorange_kirbeast",
+    "preview": "assets/previews/darkorange_kirbeast.png",
     "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
   },
   {
@@ -238,8 +238,8 @@
     "author": "Kirbeast",
     "version": "1.0",
     "themFile": "darkpink_kirbeast.them",
-    "folder": "darkpink",
-    "preview": "",
+    "folder": "darkpink_kirbeast",
+    "preview": "assets/previews/darkpink_kirbeast.png",
     "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
   },
   {
@@ -247,8 +247,8 @@
     "author": "Kirbeast",
     "version": "1.0",
     "themFile": "darkpurple_kirbeast.them",
-    "folder": "darkpurple",
-    "preview": "",
+    "folder": "darkpurple_kirbeast",
+    "preview": "assets/previews/darkpurple_kirbeast.png",
     "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
   },
   {
@@ -256,8 +256,8 @@
     "author": "Kirbeast",
     "version": "1.0",
     "themFile": "darkred_kirbeast.them",
-    "folder": "darkred",
-    "preview": "",
+    "folder": "darkred_kirbeast",
+    "preview": "assets/previews/darkred_kirbeast.png",
     "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
   },
   {
@@ -265,8 +265,8 @@
     "author": "Kirbeast",
     "version": "1.0",
     "themFile": "darkwhite_kirbeast.them",
-    "folder": "darkwhite",
-    "preview": "",
+    "folder": "darkwhite_kirbeast",
+    "preview": "assets/previews/darkwhite_kirbeast.png",
     "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
   },
   {
@@ -274,8 +274,8 @@
     "author": "Kirbeast",
     "version": "1.0",
     "themFile": "darkyellow_kirbeast.them",
-    "folder": "darkyellow",
-    "preview": "",
+    "folder": "darkyellow_kirbeast",
+    "preview": "assets/previews/darkyellow_kirbeast.png",
     "source": "gbatemp.net/threads/dark-wii-usb-loader-gx-themes.584493"
   },
   {
@@ -428,7 +428,7 @@
     "version": "2.01",
     "themFile": "proto_tron_v2.them",
     "folder": "proto_t",
-    "preview": "assets/previews/proto_t.png",
+    "preview": "assets/previews/proto_tron_v2.png",
     "source": "gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328"
   },
   {
@@ -437,7 +437,7 @@
     "version": "2.01",
     "themFile": "proto_v2.them",
     "folder": "proto",
-    "preview": "assets/previews/proto.png",
+    "preview": "assets/previews/proto_v2.png",
     "source": "gbatemp.net/download/wii-usb-loader-gx-theme-v2-proto.39328"
   },
   {
@@ -446,7 +446,7 @@
     "version": "1",
     "themFile": "ps4.them",
     "folder": "PS4",
-    "preview": "assets/previews/PS4.png",
+    "preview": "assets/previews/ps4.png",
     "source": "Avery's Drive (drive.google.com)"
   },
   {
@@ -509,7 +509,7 @@
     "version": "3",
     "themFile": "supermariogalaxy2.them",
     "folder": "Super Mario Galaxy 2",
-    "preview": "assets/previews/Super_Mario_Galaxy_2.png",
+    "preview": "assets/previews/supermariogalaxy2.png",
     "source": "gbatemp.net/download/usb-loader-gx-theme-super-mario-galaxy-2.35934"
   },
   {
@@ -517,8 +517,8 @@
     "author": "nully",
     "version": "1",
     "themFile": "superswitch_dark.them",
-    "folder": "superswitch",
-    "preview": "",
+    "folder": "superswitch_dark",
+    "preview": "assets/previews/superswitch_dark.png",
     "source": "gbatemp.net/download/wii-usb-loader-gx-theme-super-switch-dark.38856"
   },
   {
@@ -536,7 +536,7 @@
     "version": "1",
     "themFile": "wiibleu.them",
     "folder": "Wii Bleu",
-    "preview": "assets/previews/Wii_Bleu.png",
+    "preview": "assets/previews/wiibleu.png",
     "source": "Avery's Drive (drive.google.com)"
   },
   {
@@ -689,7 +689,7 @@
     "version": "1",
     "themFile": "yxz n_switch_c002.them",
     "folder": "n_switch_smash02",
-    "preview": "assets/previews/n_switch_smash02.png",
+    "preview": "assets/previews/yxz_n_switch_c002.png",
     "source": "Avery's Drive (drive.google.com)"
   },
   {
@@ -707,7 +707,7 @@
     "version": "1",
     "themFile": "zyxwv n_switch_c003.them",
     "folder": "n_switch_splatoon01",
-    "preview": "assets/previews/n_switch_splatoon01.png",
+    "preview": "assets/previews/zyxwv_n_switch_c003.png",
     "source": "Avery's Drive (drive.google.com)"
   }
 ]
