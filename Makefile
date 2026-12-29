@@ -15,7 +15,7 @@ WUHBTOOL := $(DEVKITPRO)/tools/bin/wuhbtool
 TARGET   := LoaderThemes
 BUILD    := build
 
-SOURCES  := src/main.cpp src/theme_manager.cpp src/ui.cpp
+SOURCES  := src/main.cpp src/theme_manager.cpp src/ui.cpp src/audio.cpp
 OBJS     := $(patsubst src/%.cpp,$(BUILD)/%.o,$(SOURCES))
 
 WUT_INC  := $(DEVKITPRO)/wut/include

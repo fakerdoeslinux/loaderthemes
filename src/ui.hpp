@@ -1,5 +1,6 @@
 #pragma once
 #include "theme_manager.hpp"
+#include "audio.hpp"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_ttf.h>
 #include <string>
@@ -27,6 +28,7 @@ public:
 
 private:
     ThemeManager* m_mgr = nullptr;
+    AudioEngine m_audio;
     SDL_Window* m_window = nullptr;
     SDL_Renderer* m_renderer = nullptr;
     SDL_GameController* m_pad = nullptr;

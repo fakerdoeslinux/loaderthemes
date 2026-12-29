@@ -4,6 +4,8 @@
 #include <cstdio>
 #ifdef __WIIU__
 #include <vpad/input.h>
+#include <padscore/kpad.h>
+#include <padscore/wpad.h>
 #endif
 
 static const int SCREEN_W = 1280;
@@ -134,6 +136,14 @@ bool LoaderThemesUI::init(ThemeManager* mgr) {
     m_miiAveryTex = loadTex(m_renderer, cr + "/images/mii_avery.png");
     m_deepmindTex = loadTex(m_renderer, cr + "/images/deepmind_logo.png");
     m_openbotTex  = loadTex(m_renderer, cr + "/images/openbot_logo.png");
+
+#ifdef __WIIU__
+    KPADInit();
+    WPADEnableURCC(1);
+#endif
+    if (!m_audio.init(cr + "/audio")) {
+        bootLog("[UI] WARN audio init failed");
+    }
     bootLog("[UI] Init complete!");
 
     return true;
@@ -153,6 +163,7 @@ void LoaderThemesUI::shutdown() {
     }
     m_textCache.clear();
     clearThumbCache();
+    m_audio.shutdown();
 
     if (m_iconTex) SDL_DestroyTexture(m_iconTex);
     if (m_miiFakerTex) SDL_DestroyTexture(m_miiFakerTex);
@@ -167,6 +178,9 @@ void LoaderThemesUI::shutdown() {
 
     if (m_pad) SDL_GameControllerClose(m_pad);
     if (m_joy) SDL_JoystickClose(m_joy);
+#ifdef __WIIU__
+    KPADShutdown();
+#endif
     if (m_renderer) SDL_DestroyRenderer(m_renderer);
     if (m_window) SDL_DestroyWindow(m_window);
 
@@ -186,9 +200,13 @@ void LoaderThemesUI::showToast(const std::string& msg, bool isError) {
     m_toastMsg = msg;
     m_toastError = isError;
     m_toastUntil = SDL_GetTicks() + 3400;
+    m_audio.playSfx(isError ? SfxId::Error : SfxId::Success);
 }
 
 void LoaderThemesUI::switchTab(AppTab t) {
+    if (m_tab != t) {
+        m_audio.playSfx(SfxId::Tab);
+    }
     m_tab = t;
     clearThumbCache();
 }
@@ -222,7 +240,11 @@ void LoaderThemesUI::moveListSelection(int delta) {
     int& idx = (m_tab == AppTab::Store) ? m_storeIdx : m_instIdx;
     int& scroll = (m_tab == AppTab::Store) ? m_storeScroll : m_instScroll;
 
+    int prevIdx = idx;
     idx = std::max(0, std::min((int)list.size() - 1, idx + delta));
+    if (idx != prevIdx) {
+        m_audio.playSfx(SfxId::Move);
+    }
     if (idx < scroll) scroll = idx;
     if (idx >= scroll + VIS_ROWS) scroll = idx - VIS_ROWS + 1;
     m_lastScrollTick = SDL_GetTicks();
@@ -230,6 +252,7 @@ void LoaderThemesUI::moveListSelection(int delta) {
 
 void LoaderThemesUI::handleActionA() {
     if (m_showWelcome) {
+        m_audio.playSfx(SfxId::Select);
         m_showWelcome = false;
         return;
     }
@@ -238,6 +261,8 @@ void LoaderThemesUI::handleActionA() {
     const auto& list = (m_tab == AppTab::Store) ? m_mgr->catalogThemes() : m_mgr->installedThemes();
     int idx = (m_tab == AppTab::Store) ? m_storeIdx : m_instIdx;
     if (idx < 0 || idx >= (int)list.size()) return;
+
+    m_audio.playSfx(SfxId::Select);
 
     const ThemeEntry t = list[idx];
     if (m_tab == AppTab::Store) {
@@ -276,8 +301,10 @@ void LoaderThemesUI::handleActionA() {
 
 void LoaderThemesUI::handleActionB() {
     if (m_showWelcome) {
+        m_audio.playSfx(SfxId::Back);
         m_showWelcome = false;
     } else if (m_tab != AppTab::Store) {
+        m_audio.playSfx(SfxId::Back);
         switchTab(AppTab::Store);
     }
 }
@@ -373,6 +400,16 @@ void LoaderThemesUI::handleEvents() {
             if (!m_showWelcome) switchTab(AppTab::Credits);
         }
         if (trig & VPAD_BUTTON_PLUS) m_running = false;
+        if (trig & VPAD_BUTTON_MINUS) m_audio.toggleBgmMute();
+
+        // GamePad left analog stick scrolling
+        static Uint32 lastStickTick = 0;
+        if (SDL_GetTicks() - lastStickTick >= 150) {
+            if (vpad.leftStick.y > 0.55f)       { moveListSelection(-1); lastStickTick = SDL_GetTicks(); }
+            else if (vpad.leftStick.y < -0.55f) { moveListSelection(1);  lastStickTick = SDL_GetTicks(); }
+            else if (vpad.leftStick.x < -0.65f) { moveListSelection(-VIS_ROWS); lastStickTick = SDL_GetTicks(); }
+            else if (vpad.leftStick.x > 0.65f)  { moveListSelection(VIS_ROWS);  lastStickTick = SDL_GetTicks(); }
+        }
 
         bool touching = (vpad.tpNormal.touched != 0);
         if (touching && !lastTouch) {
@@ -385,6 +422,64 @@ void LoaderThemesUI::handleEvents() {
             }
         }
         lastTouch = touching;
+    }
+
+    // Wii U Pro Controller, Wii Remote (Wiimote), & Classic Controller via KPAD
+    static Uint32 lastProStickTick = 0;
+    for (int ch = 0; ch < 4; ++ch) {
+        KPADStatus kpad{};
+        KPADError kerr = KPAD_ERROR_OK;
+        int kread = KPADRead((KPADChan)ch, &kpad, 1);
+        (void)kerr;
+        if (kread <= 0 || kpad.error != 0) continue;
+
+        if (kpad.extensionType == WPAD_EXT_PRO_CONTROLLER) {
+            uint32_t pt = kpad.pro.trigger;
+            if (pt & WPAD_PRO_BUTTON_UP)    moveListSelection(-1);
+            if (pt & WPAD_PRO_BUTTON_DOWN)  moveListSelection(1);
+            if (pt & WPAD_PRO_BUTTON_LEFT)  moveListSelection(-VIS_ROWS);
+            if (pt & WPAD_PRO_BUTTON_RIGHT) moveListSelection(VIS_ROWS);
+            if (pt & WPAD_PRO_BUTTON_L)     { if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 2) % 3)); }
+            if (pt & WPAD_PRO_BUTTON_R)     { if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 1) % 3)); }
+            if (pt & WPAD_PRO_BUTTON_A)     handleActionA();
+            if (pt & WPAD_PRO_BUTTON_B)     handleActionB();
+            if (pt & WPAD_PRO_BUTTON_X)     handleActionX();
+            if (pt & WPAD_PRO_BUTTON_Y)     { if (!m_showWelcome) switchTab(AppTab::Credits); }
+            if (pt & WPAD_PRO_BUTTON_PLUS)  m_running = false;
+            if (pt & WPAD_PRO_BUTTON_MINUS) m_audio.toggleBgmMute();
+
+            if (SDL_GetTicks() - lastProStickTick >= 150) {
+                if (kpad.pro.leftStick.y > 0.55f)       { moveListSelection(-1); lastProStickTick = SDL_GetTicks(); }
+                else if (kpad.pro.leftStick.y < -0.55f) { moveListSelection(1);  lastProStickTick = SDL_GetTicks(); }
+            }
+        } else if (kpad.extensionType == WPAD_EXT_CLASSIC || kpad.extensionType == WPAD_EXT_MPLUS_CLASSIC) {
+            uint32_t ct = kpad.classic.trigger;
+            if (ct & WPAD_CLASSIC_BUTTON_UP)    moveListSelection(-1);
+            if (ct & WPAD_CLASSIC_BUTTON_DOWN)  moveListSelection(1);
+            if (ct & WPAD_CLASSIC_BUTTON_LEFT)  moveListSelection(-VIS_ROWS);
+            if (ct & WPAD_CLASSIC_BUTTON_RIGHT) moveListSelection(VIS_ROWS);
+            if (ct & WPAD_CLASSIC_BUTTON_L)     { if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 2) % 3)); }
+            if (ct & WPAD_CLASSIC_BUTTON_R)     { if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 1) % 3)); }
+            if (ct & WPAD_CLASSIC_BUTTON_A)     handleActionA();
+            if (ct & WPAD_CLASSIC_BUTTON_B)     handleActionB();
+            if (ct & WPAD_CLASSIC_BUTTON_X)     handleActionX();
+            if (ct & WPAD_CLASSIC_BUTTON_Y)     { if (!m_showWelcome) switchTab(AppTab::Credits); }
+            if (ct & WPAD_CLASSIC_BUTTON_PLUS)  m_running = false;
+            if (ct & WPAD_CLASSIC_BUTTON_MINUS) m_audio.toggleBgmMute();
+        } else {
+            // Core Wii Remote (with or without Nunchuk / MotionPlus)
+            uint32_t wt = kpad.trigger;
+            if (wt & WPAD_BUTTON_UP)    moveListSelection(-1);
+            if (wt & WPAD_BUTTON_DOWN)  moveListSelection(1);
+            if (wt & WPAD_BUTTON_LEFT)  moveListSelection(-VIS_ROWS);
+            if (wt & WPAD_BUTTON_RIGHT) moveListSelection(VIS_ROWS);
+            if (wt & WPAD_BUTTON_A)     handleActionA();
+            if (wt & WPAD_BUTTON_B)     handleActionB();
+            if (wt & WPAD_BUTTON_1)     handleActionX();
+            if (wt & WPAD_BUTTON_2)     { if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 1) % 3)); }
+            if (wt & WPAD_BUTTON_PLUS)  m_running = false;
+            if (wt & WPAD_BUTTON_MINUS) m_audio.toggleBgmMute();
+        }
     }
 #endif
 
@@ -646,7 +741,7 @@ void LoaderThemesUI::renderTwoPane(const std::vector<ThemeEntry>& list, int& idx
         drawText(m_fontBody, "Refresh SD List  (X)", 890, 593, COL_TEXT, 0, true);
     }
 
-    drawText(m_fontCaption, "Up/Down: Browse   •   Left/Right: Page   •   A: Install & Activate   •   L/R: Switch Tab   •   +: Exit",
+    drawText(m_fontCaption, "Up/Down: Browse  •  A: Install  •  L/R or 2: Tab  •  -: Mute BGM  •  +: Exit",
              640, 690, COL_TEXT_MUTED, 0, true);
 }
 
