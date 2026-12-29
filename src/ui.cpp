@@ -137,9 +137,44 @@ bool LoaderThemesUI::init(ThemeManager* mgr) {
     m_deepmindTex = loadTex(m_renderer, cr + "/images/deepmind_logo.png");
     m_openbotTex  = loadTex(m_renderer, cr + "/images/openbot_logo.png");
 
+    // Create a crisp, hardware-accelerated Wii-style pointer cursor texture (32x36)
+    {
+        const int cw = 32, ch = 36;
+        SDL_Surface* cs = SDL_CreateRGBSurfaceWithFormat(0, cw, ch, 32, SDL_PIXELFORMAT_RGBA32);
+        if (cs) {
+            SDL_FillRect(cs, nullptr, SDL_MapRGBA(cs->format, 0, 0, 0, 0));
+            // Classic Wii pointer arrow silhouette with Google Blue (#4285F4) border & bright white core
+            for (int y = 0; y < ch; ++y) {
+                for (int x = 0; x < cw; ++x) {
+                    // Right edge slopes from (0,0) to (26,22); bottom-left edge slopes from (0,0) to (8,32)
+                    float edgeRight = (float)x * 22.0f - (float)y * 26.0f;
+                    float edgeLeft  = (float)x * 32.0f - (float)y * 8.0f;
+                    float notch     = (float)(x - 8) * 10.0f + (float)(y - 32) * 18.0f;
+                    bool inside = (y >= 0 && edgeLeft >= -20.0f && edgeRight <= 20.0f &&
+                                   (y < 22 || notch <= 240.0f) && x < 28 && y < 33);
+                    if (!inside) continue;
+                    // Check if on border (within ~3px of edge)
+                    bool border = (edgeLeft < 105.0f || edgeRight > -105.0f || (y > 20 && notch > 155.0f) || y <= 2);
+                    Uint32 col = border
+                        ? SDL_MapRGBA(cs->format, 66, 133, 244, 255)   // Google Blue rim
+                        : SDL_MapRGBA(cs->format, 248, 250, 255, 255); // Crisp white fill
+                    ((Uint32*)cs->pixels)[y * (cs->pitch / 4) + x] = col;
+                }
+            }
+            m_cursorTex = SDL_CreateTextureFromSurface(m_renderer, cs);
+            SDL_FreeSurface(cs);
+        }
+    }
+
 #ifdef __WIIU__
     KPADInit();
     WPADEnableURCC(1);
+    // Enable IR/DPD sensor-bar pointer on all 4 Wii Remote channels
+    for (int ch = 0; ch < 4; ++ch) {
+        KPADEnableDPD((KPADChan)ch);
+        KPADSetPosParam((KPADChan)ch, 0.05f, 0.5f);
+        KPADSetMaxControllers(4);
+    }
 #endif
     if (!m_audio.init(cr + "/audio")) {
         bootLog("[UI] WARN audio init failed");
@@ -170,6 +205,7 @@ void LoaderThemesUI::shutdown() {
     if (m_miiAveryTex) SDL_DestroyTexture(m_miiAveryTex);
     if (m_deepmindTex) SDL_DestroyTexture(m_deepmindTex);
     if (m_openbotTex) SDL_DestroyTexture(m_openbotTex);
+    if (m_cursorTex) SDL_DestroyTexture(m_cursorTex);
 
     if (m_fontTitle) TTF_CloseFont(m_fontTitle);
     if (m_fontHeading) TTF_CloseFont(m_fontHeading);
@@ -332,22 +368,24 @@ void LoaderThemesUI::handleActionX() {
     }
 }
 
-void LoaderThemesUI::handleTouch(int x, int y) {
+bool LoaderThemesUI::handlePointerClick(int x, int y) {
     if (m_showWelcome) {
         if (x >= 480 && x <= 800 && y >= 546 && y <= 602) {
+            m_audio.playSfx(SfxId::Select);
             m_showWelcome = false;
+            return true;
         }
-        return;
+        return false;
     }
 
-    // Top bar tabs: x in [576, 972], y in [12, 56]
+    // Top bar tabs: x in [576, 972], y in [10, 60]
     if (y >= 10 && y <= 60) {
-        if (x >= 576 && x < 708) { switchTab(AppTab::Store); return; }
-        if (x >= 708 && x < 840) { switchTab(AppTab::Installed); return; }
-        if (x >= 840 && x < 972) { switchTab(AppTab::Credits); return; }
+        if (x >= 576 && x < 708) { switchTab(AppTab::Store); return true; }
+        if (x >= 708 && x < 840) { switchTab(AppTab::Installed); return true; }
+        if (x >= 840 && x < 972) { switchTab(AppTab::Credits); return true; }
     }
 
-    if (m_tab == AppTab::Credits) return;
+    if (m_tab == AppTab::Credits) return false;
 
     // Left compact list rows
     const auto& list = (m_tab == AppTab::Store) ? m_mgr->catalogThemes() : m_mgr->installedThemes();
@@ -358,21 +396,30 @@ void LoaderThemesUI::handleTouch(int x, int y) {
         int row = (y - LIST_Y) / (ROW_H + ROW_GAP);
         int target = scroll + row;
         if (target >= 0 && target < (int)list.size()) {
-            idx = target;
+            if (idx != target) {
+                idx = target;
+                m_lastScrollTick = SDL_GetTicks();
+                m_audio.playSfx(SfxId::Move);
+            }
+            return true;
         }
-        return;
     }
 
-    // Right pane primary action button: x in [432, 742], y in [580, 624]
+    // Right pane primary action button
     if (x >= 432 && x <= 742 && y >= 580 && y <= 624) {
         handleActionA();
-        return;
+        return true;
     }
-    // Right pane secondary action button: x in [760, 1020], y in [580, 624]
+    // Right pane secondary action button
     if (x >= 760 && x <= 1020 && y >= 580 && y <= 624) {
         handleActionX();
-        return;
+        return true;
     }
+    return false;
+}
+
+void LoaderThemesUI::handleTouch(int x, int y) {
+    handlePointerClick(x, y);
 }
 
 void LoaderThemesUI::handleEvents() {
@@ -467,19 +514,45 @@ void LoaderThemesUI::handleEvents() {
             if (ct & WPAD_CLASSIC_BUTTON_PLUS)  m_running = false;
             if (ct & WPAD_CLASSIC_BUTTON_MINUS) m_audio.toggleBgmMute();
         } else {
-            // Core Wii Remote (with or without Nunchuk / MotionPlus)
+            // Core Wii Remote (with or without Nunchuk / MotionPlus) + IR Sensor Bar Pointer
+            bool hasPtr = (kpad.posValid != 0);
+            if (hasPtr) {
+                int rawX = (int)((kpad.pos.x + 1.0f) * 0.5f * (float)SCREEN_W);
+                int rawY = (int)((kpad.pos.y + 1.0f) * 0.5f * (float)SCREEN_H);
+                rawX = std::max(0, std::min(SCREEN_W - 1, rawX));
+                rawY = std::max(0, std::min(SCREEN_H - 1, rawY));
+                // Smooth low-pass filter so cursor feels silky like the real Wii Menu
+                m_ptrX = m_ptrVisible ? (m_ptrX * 2 + rawX * 3) / 5 : rawX;
+                m_ptrY = m_ptrVisible ? (m_ptrY * 2 + rawY * 3) / 5 : rawY;
+                m_ptrVisible = true;
+                m_ptrLastSeen = SDL_GetTicks();
+            }
+
             uint32_t wt = kpad.trigger;
             if (wt & WPAD_BUTTON_UP)    moveListSelection(-1);
             if (wt & WPAD_BUTTON_DOWN)  moveListSelection(1);
             if (wt & WPAD_BUTTON_LEFT)  moveListSelection(-VIS_ROWS);
             if (wt & WPAD_BUTTON_RIGHT) moveListSelection(VIS_ROWS);
-            if (wt & WPAD_BUTTON_A)     handleActionA();
+            if (wt & WPAD_BUTTON_A) {
+                if (m_ptrVisible && (SDL_GetTicks() - m_ptrLastSeen < 500)) {
+                    if (!handlePointerClick(m_ptrX, m_ptrY)) {
+                        handleActionA();
+                    }
+                } else {
+                    handleActionA();
+                }
+            }
             if (wt & WPAD_BUTTON_B)     handleActionB();
             if (wt & WPAD_BUTTON_1)     handleActionX();
             if (wt & WPAD_BUTTON_2)     { if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 1) % 3)); }
             if (wt & WPAD_BUTTON_PLUS)  m_running = false;
             if (wt & WPAD_BUTTON_MINUS) m_audio.toggleBgmMute();
         }
+    }
+
+    // Hide pointer after 1.5s without sensor bar sight
+    if (m_ptrVisible && (SDL_GetTicks() - m_ptrLastSeen > 1500)) {
+        m_ptrVisible = false;
     }
 #endif
 
@@ -833,6 +906,12 @@ void LoaderThemesUI::renderToast() {
     drawText(m_fontBody, m_toastMsg, 640, 643, {255, 255, 255, 255}, 0, true, false);
 }
 
+void LoaderThemesUI::renderPointer() {
+    if (!m_ptrVisible || !m_cursorTex) return;
+    SDL_Rect dst{ m_ptrX, m_ptrY, 32, 36 };
+    SDL_RenderCopy(m_renderer, m_cursorTex, nullptr, &dst);
+}
+
 void LoaderThemesUI::render() {
     SDL_SetRenderDrawColor(m_renderer, COL_BG.r, COL_BG.g, COL_BG.b, 255);
     SDL_RenderClear(m_renderer);
@@ -853,6 +932,7 @@ void LoaderThemesUI::render() {
 
     renderProgressOverlay();
     renderToast();
+    renderPointer();
 
     SDL_RenderPresent(m_renderer);
 }

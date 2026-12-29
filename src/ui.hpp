@@ -44,6 +44,7 @@ private:
     SDL_Texture* m_miiAveryTex = nullptr;
     SDL_Texture* m_deepmindTex = nullptr;
     SDL_Texture* m_openbotTex = nullptr;
+    SDL_Texture* m_cursorTex = nullptr;
 
     // Bounded texture cache for 60 FPS rendering on Wii U
     std::unordered_map<std::string, SDL_Texture*> m_thumbCache;
@@ -70,6 +71,12 @@ private:
     int m_progTotal = 1;
     std::string m_progMsg;
 
+    // Wii Remote IR Pointer state
+    bool m_ptrVisible = false;
+    int m_ptrX = 640;
+    int m_ptrY = 360;
+    Uint32 m_ptrLastSeen = 0;
+
     void handleEvents();
     void handleActionA();
     void handleActionB();
@@ -84,6 +91,8 @@ private:
     void renderCreditsView(bool isModal);
     void renderProgressOverlay();
     void renderToast();
+    void renderPointer();
+    bool handlePointerClick(int x, int y);
 
     SDL_Texture* getThumbTexture(const std::string& path);
     void clearThumbCache();
