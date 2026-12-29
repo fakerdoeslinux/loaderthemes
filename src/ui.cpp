@@ -242,12 +242,21 @@ void LoaderThemesUI::handleActionA() {
     const ThemeEntry t = list[idx];
     if (m_tab == AppTab::Store) {
         m_installing = true;
+        Uint32 lastPaint = 0;
         std::string err;
         bool ok = m_mgr->installTheme(t, true, [&](int done, int total, const std::string& msg) {
             m_progDone = done;
             m_progTotal = std::max(1, total);
             m_progMsg = msg;
-            render();
+            Uint32 now = SDL_GetTicks();
+            if (now - lastPaint >= 60 || done == total || done <= 1) {
+                lastPaint = now;
+                SDL_Event ev;
+                while (SDL_PollEvent(&ev)) {
+                    if (ev.type == SDL_QUIT) m_running = false;
+                }
+                render();
+            }
         }, err);
         m_installing = false;
         if (ok) {

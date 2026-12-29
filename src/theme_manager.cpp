@@ -121,7 +121,9 @@ bool ThemeManager::init() {
 
     logDiag("init sdRoot=" + m_sdRoot + " fsaRoot=" + m_fsaRoot +
             " contentRoot=" + m_contentRoot + " themeDir=" + m_themeDir);
-    refreshAll();
+    readActiveTheme();
+    scanInstalled();
+    syncStatusFlags();
     return true;
 }
 
@@ -388,15 +390,13 @@ bool ThemeManager::copyFile(const std::string& src, const std::string& dst) {
     FILE* in = fopen(src.c_str(), "rb");
     if (!in) return false;
 
-    // Write to a temp file then rename to avoid leaving a truncated theme file on failure.
-    std::string tmp = dst + ".tmp";
-    FILE* out = fopen(tmp.c_str(), "wb");
+    FILE* out = fopen(dst.c_str(), "wb");
     if (!out) {
         fclose(in);
         return false;
     }
 
-    char buf[16384];
+    char buf[65536];
     bool ok = true;
     while (true) {
         size_t n = fread(buf, 1, sizeof(buf), in);
@@ -413,20 +413,11 @@ bool ThemeManager::copyFile(const std::string& src, const std::string& dst) {
     }
 
     if (ferror(in)) ok = false;
-    // Flush stdio buffers and check close result to catch SD write errors.
-    if (fflush(out) != 0) ok = false;
     if (fclose(out) != 0) ok = false;
     fclose(in);
 
     if (!ok) {
-        std::remove(tmp.c_str());
-        return false;
-    }
-
-    std::remove(dst.c_str()); // allow rename on targets that don't overwrite
-    if (std::rename(tmp.c_str(), dst.c_str()) != 0) {
-        // Fallback: try non-atomic copy already done? no, so fail cleanly.
-        std::remove(tmp.c_str());
+        std::remove(dst.c_str());
         return false;
     }
     return true;
@@ -520,7 +511,7 @@ bool ThemeManager::installTheme(const ThemeEntry& theme, bool activateAfter,
                 return false;
             }
             done++;
-            if (progressCb && (done % 5 == 0 || done == total)) {
+            if (progressCb && (done % 4 == 0 || done == total)) {
                 progressCb(done, total, "Installing " + theme.title + " (" + std::to_string(done) + "/" + std::to_string(total) + ")");
             }
         }
@@ -532,7 +523,9 @@ bool ThemeManager::installTheme(const ThemeEntry& theme, bool activateAfter,
             return false;
         }
     } else {
-        refreshAll();
+        readActiveTheme();
+        scanInstalled();
+        syncStatusFlags();
     }
     return true;
 }
@@ -630,6 +623,8 @@ bool ThemeManager::activateTheme(const std::string& themFile, std::string& outEr
         }
     }
 
-    refreshAll();
+    readActiveTheme();
+    scanInstalled();
+    syncStatusFlags();
     return true;
 }
