@@ -125,11 +125,15 @@ bool ThemeManager::init() {
 }
 
 void ThemeManager::shutdown() {
+    logDiag("shutdown begin");
     if (m_whbMounted) {
+        logDiag("WHBUnmountSdCard begin");
         WHBUnmountSdCard();
         m_whbMounted = false;
+        logDiag("WHBUnmountSdCard done");
     }
     m_sdMounted = false;
+    logDiag("shutdown done");
 }
 
 void ThemeManager::refreshAll() {

@@ -83,7 +83,12 @@ int main(int argc, char* argv[]) {
         showFatalErrorScreen(ui.lastError());
 #endif
     }
+    bootLogLine("MAIN", "ui.shutdown() begin");
     ui.shutdown();
+    bootLogLine("MAIN", "ui.shutdown() done");
+    bootLogLine("MAIN", "mgr.shutdown() begin");
     mgr.shutdown();
+    bootLogLine("MAIN", "mgr.shutdown() done");
+    bootLogLine("MAIN", "returning from main (back to Wii U Menu)");
     return 0;
 }

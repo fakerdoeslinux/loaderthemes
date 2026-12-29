@@ -210,36 +210,55 @@ void LoaderThemesUI::clearThumbCache() {
 }
 
 void LoaderThemesUI::shutdown() {
-    for (auto& kv : m_textCache) {
-        if (kv.second.tex) SDL_DestroyTexture(kv.second.tex);
-    }
+    bootLog(("[UI] shutdown begin textCache=" + std::to_string(m_textCache.size()) +
+             " thumbCache=" + std::to_string(m_thumbCache.size())).c_str());
+
+    // Do NOT destroy cached textures one by one here: every texture is owned
+    // by the renderer, and SDL_DestroyRenderer() below frees them all in one
+    // pass. Destroying up to ~400 textures individually on the Wii U GX2
+    // driver (each forcing a flush) was a major part of the slow exit.
     m_textCache.clear();
-    clearThumbCache();
+    m_thumbCache.clear();
+    m_thumbOrder.clear();
+    m_iconTex = m_miiFakerTex = m_miiAveryTex = nullptr;
+    m_deepmindTex = m_openbotTex = m_cursorTex = nullptr;
+    bootLog("[UI] texture caches dropped (renderer will free them)");
+
+    bootLog("[UI] audio shutdown begin");
     m_audio.shutdown();
+    bootLog("[UI] audio shutdown done");
 
-    if (m_iconTex) SDL_DestroyTexture(m_iconTex);
-    if (m_miiFakerTex) SDL_DestroyTexture(m_miiFakerTex);
-    if (m_miiAveryTex) SDL_DestroyTexture(m_miiAveryTex);
-    if (m_deepmindTex) SDL_DestroyTexture(m_deepmindTex);
-    if (m_openbotTex) SDL_DestroyTexture(m_openbotTex);
-    if (m_cursorTex) SDL_DestroyTexture(m_cursorTex);
-
+    bootLog("[UI] closing fonts begin");
     if (m_fontTitle) TTF_CloseFont(m_fontTitle);
     if (m_fontHeading) TTF_CloseFont(m_fontHeading);
     if (m_fontBody) TTF_CloseFont(m_fontBody);
     if (m_fontCaption) TTF_CloseFont(m_fontCaption);
+    bootLog("[UI] fonts closed");
 
+    bootLog("[UI] closing SDL pad/joystick begin");
     if (m_pad) SDL_GameControllerClose(m_pad);
     if (m_joy) SDL_JoystickClose(m_joy);
-#ifdef __WIIU__
-    KPADShutdown();
-#endif
-    if (m_renderer) SDL_DestroyRenderer(m_renderer);
-    if (m_window) SDL_DestroyWindow(m_window);
+    bootLog("[UI] SDL pad/joystick closed");
+    // NOTE: no manual KPADShutdown() here. libSDL2's Wii U joystick driver
+    // already shuts KPAD/WPAD down inside SDL_Quit(); calling KPADShutdown()
+    // beforehand double-shuts the CafeOS Bluetooth stack down and stalls
+    // the return to the Wii U Menu.
 
+    bootLog("[UI] SDL_DestroyRenderer begin");
+    if (m_renderer) SDL_DestroyRenderer(m_renderer);
+    bootLog("[UI] SDL_DestroyRenderer done");
+    bootLog("[UI] SDL_DestroyWindow begin");
+    if (m_window) SDL_DestroyWindow(m_window);
+    bootLog("[UI] SDL_DestroyWindow done");
+
+    bootLog("[UI] TTF_Quit begin");
     TTF_Quit();
+    bootLog("[UI] IMG_Quit begin");
     IMG_Quit();
+    bootLog("[UI] SDL_Quit begin");
     SDL_Quit();
+    bootLog("[UI] SDL_Quit done");
+    bootLog("[UI] shutdown complete");
 }
 
 void LoaderThemesUI::run() {
@@ -589,6 +608,7 @@ void LoaderThemesUI::handleEvents() {
     SDL_Event ev;
     while (SDL_PollEvent(&ev)) {
         if (ev.type == SDL_QUIT) {
+            if (m_running) bootLog("[UI] SDL_QUIT received (HOME/ProcUI exit), leaving run loop");
             m_running = false;
         } else if (ev.type == SDL_JOYBUTTONDOWN) {
 #ifdef __WIIU__

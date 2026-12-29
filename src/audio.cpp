@@ -79,15 +79,22 @@ bool AudioEngine::loadClips(const std::string& audioDir) {
 }
 
 void AudioEngine::shutdown() {
+    bootLogLine("AUDIO", "shutdown begin");
     if (m_dev != 0) {
+        // Pause first so the AX callback thread is idle before closing;
+        // closing a running device is the blocking/deadlock-prone path.
         SDL_PauseAudioDevice(m_dev, 1);
+        bootLogLine("AUDIO", "device paused, closing");
         SDL_CloseAudioDevice(m_dev);
         m_dev = 0;
+        bootLogLine("AUDIO", "device closed");
     }
+    m_clipsLoaded = false;
     if (m_bgm.data) { SDL_FreeWAV(m_bgm.data); m_bgm.data = nullptr; }
     for (int i = 0; i < (int)SfxId::Count; ++i) {
         if (m_sfx[i].data) { SDL_FreeWAV(m_sfx[i].data); m_sfx[i].data = nullptr; }
     }
+    bootLogLine("AUDIO", "shutdown done");
 }
 
 void AudioEngine::playSfx(SfxId id) {
