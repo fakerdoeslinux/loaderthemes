@@ -46,9 +46,13 @@
   function selectMockup(idx) {
     const t = themes[idx];
     if (!t) return;
-    mockupImg.src = t.preview;
-    mockupTitle.textContent = t.title;
-    mockupAuthor.textContent = `Creator: ${t.author} \u2022 Version ${t.version}`;
+    mockupImg.classList.add('is-switching');
+    setTimeout(() => {
+      mockupImg.src = t.preview;
+      mockupTitle.textContent = t.title;
+      mockupAuthor.textContent = `Creator: ${t.author} \u2022 Version ${t.version}`;
+      mockupImg.classList.remove('is-switching');
+    }, 140);
     document.querySelectorAll('.mockup-item').forEach((el, i) => {
       el.classList.toggle('selected', i === idx);
     });
@@ -62,14 +66,40 @@
     mockupList.appendChild(item);
   });
 
+  // Smooth scroll-reveal choreography
+  const revealObserver = ('IntersectionObserver' in window)
+    ? new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' })
+    : null;
+
+  function observeReveals(container = document) {
+    container.querySelectorAll('.section-header, .bento-card, .credit-card, .deepmind-banner, .install-card, .theme-card').forEach((el, idx) => {
+      if (el.classList.contains('is-visible')) return;
+      el.classList.add('reveal');
+      el.style.transitionDelay = `${Math.min((idx % 4) * 55, 165)}ms`;
+      if (revealObserver) {
+        revealObserver.observe(el);
+      } else {
+        el.classList.add('is-visible');
+      }
+    });
+  }
+
   function renderGrid(filter = '') {
     const q = filter.trim().toLowerCase();
     grid.innerHTML = '';
     themes
       .filter(t => !q || t.title.toLowerCase().includes(q) || t.author.toLowerCase().includes(q))
-      .forEach(t => {
+      .forEach((t, idx) => {
         const card = document.createElement('article');
-        card.className = 'glass-card theme-card';
+        card.className = 'glass-card theme-card reveal';
+        card.style.transitionDelay = `${Math.min((idx % 4) * 45, 135)}ms`;
         card.innerHTML = `
           <img class="theme-thumb" src="${t.preview}" alt="${t.title} preview" loading="lazy" />
           <div class="theme-card-body">
@@ -79,9 +109,15 @@
           </div>
         `;
         grid.appendChild(card);
+        if (revealObserver) {
+          revealObserver.observe(card);
+        } else {
+          card.classList.add('is-visible');
+        }
       });
   }
 
   searchInput.addEventListener('input', (e) => renderGrid(e.target.value));
   renderGrid();
+  observeReveals();
 })();
