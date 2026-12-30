@@ -665,7 +665,7 @@ code {
 }
 
 .deepmind-logo {
-  height: 32px;
+  height: 46px;
   width: auto;
   flex-shrink: 0;
 }
@@ -795,9 +795,9 @@ code {
 }
 
 .footer-dm-logo {
-  height: 22px;
+  height: 32px;
   width: auto;
-  opacity: 0.9;
+  opacity: 0.95;
 }
 
 .footer-openbot-logo {
