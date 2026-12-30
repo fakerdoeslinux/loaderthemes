@@ -9,6 +9,8 @@
 #include <coreinit/screen.h>
 #include <coreinit/thread.h>
 #include <coreinit/time.h>
+#include <proc_ui/procui.h>
+#include <sysapp/launch.h>
 #include <malloc.h>
 #endif
 
@@ -89,6 +91,47 @@ int main(int argc, char* argv[]) {
     bootLogLine("MAIN", "mgr.shutdown() begin");
     mgr.shutdown();
     bootLogLine("MAIN", "mgr.shutdown() done");
+#ifdef __WIIU__
+    // Minimal ProcUI exit handshake without SDL's GX2 teardown.
+    // If HOME already drove ProcUI to EXITING, we just finish any pending
+    // foreground release; otherwise request the Menu and pump until EXITING.
+    bootLogLine("MAIN", "ProcUI exit handshake begin");
+    if (ProcUIIsRunning()) {
+        bool exiting = false;
+        for (int i = 0; i < 16 && !exiting; ++i) {
+            switch (ProcUIProcessMessages(FALSE)) {
+                case PROCUI_STATUS_RELEASE_FOREGROUND:
+                    bootLogLine("MAIN", "ProcUI RELEASE_FOREGROUND (draining)");
+                    ProcUIDrawDoneRelease();
+                    break;
+                case PROCUI_STATUS_EXITING:
+                    exiting = true;
+                    break;
+                default:
+                    break;
+            }
+        }
+        if (!exiting) {
+            bootLogLine("MAIN", "SYSLaunchMenu() begin");
+            SYSLaunchMenu();
+            bootLogLine("MAIN", "SYSLaunchMenu() done, pumping ProcUI");
+            for (int i = 0; i < 32 && !exiting; ++i) {
+                switch (ProcUIProcessMessages(TRUE)) {
+                    case PROCUI_STATUS_RELEASE_FOREGROUND:
+                        bootLogLine("MAIN", "ProcUI RELEASE_FOREGROUND (draw done)");
+                        ProcUIDrawDoneRelease();
+                        break;
+                    case PROCUI_STATUS_EXITING:
+                        exiting = true;
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+        bootLogLine("MAIN", exiting ? "ProcUI EXITING reached" : "ProcUI handshake finished (timeout guard)");
+    }
+#endif
     bootLogLine("MAIN", "returning from main (back to Wii U Menu)");
     return 0;
 }

@@ -213,16 +213,16 @@ void LoaderThemesUI::shutdown() {
     bootLog(("[UI] shutdown begin textCache=" + std::to_string(m_textCache.size()) +
              " thumbCache=" + std::to_string(m_thumbCache.size())).c_str());
 
-    // Do NOT destroy cached textures one by one here: every texture is owned
-    // by the renderer, and SDL_DestroyRenderer() below frees them all in one
-    // pass. Destroying up to ~400 textures individually on the Wii U GX2
-    // driver (each forcing a flush) was a major part of the slow exit.
+    // Do NOT destroy cached textures one by one: SDL_DestroyRenderer would
+    // destroy them anyway, and on the Wii U GX2 driver each texture destroy
+    // calls GX2Flush() + GX2WaitTimeStamp() + GX2RDestroySurfaceEx(), so
+    // ~160 cached textures turn exit into a multi-second GPU wait/hang.
     m_textCache.clear();
     m_thumbCache.clear();
     m_thumbOrder.clear();
     m_iconTex = m_miiFakerTex = m_miiAveryTex = nullptr;
     m_deepmindTex = m_openbotTex = m_cursorTex = nullptr;
-    bootLog("[UI] texture caches dropped (renderer will free them)");
+    bootLog("[UI] texture caches dropped (skipping per-texture GPU waits)");
 
     bootLog("[UI] audio shutdown begin");
     m_audio.shutdown();
@@ -236,28 +236,39 @@ void LoaderThemesUI::shutdown() {
     bootLog("[UI] fonts closed");
 
     bootLog("[UI] closing SDL pad/joystick begin");
-    if (m_pad) SDL_GameControllerClose(m_pad);
-    if (m_joy) SDL_JoystickClose(m_joy);
+    if (m_pad) { SDL_GameControllerClose(m_pad); m_pad = nullptr; }
+    if (m_joy) { SDL_JoystickClose(m_joy); m_joy = nullptr; }
     bootLog("[UI] SDL pad/joystick closed");
-    // NOTE: no manual KPADShutdown() here. libSDL2's Wii U joystick driver
-    // already shuts KPAD/WPAD down inside SDL_Quit(); calling KPADShutdown()
-    // beforehand double-shuts the CafeOS Bluetooth stack down and stalls
-    // the return to the Wii U Menu.
+    // NOTE: no manual KPADShutdown() / WPADShutdown() here. libSDL2's Wii U
+    // joystick driver already shuts KPAD/WPAD down inside SDL_Quit();
+    // calling KPADShutdown() beforehand double-shuts the CafeOS Bluetooth
+    // stack and stalls the return to the Wii U Menu.
 
+    bootLog("[UI] TTF_Quit begin");
+    TTF_Quit();
+    bootLog("[UI] IMG_Quit begin");
+    IMG_Quit();
+#ifdef __WIIU__
+    // On Wii U we deliberately skip SDL_DestroyRenderer(), SDL_DestroyWindow()
+    // and SDL_Quit(). They are the confirmed exit hang:
+    //  - WIIU_SDL_DestroyRenderer() destroys every cached texture (each waiting
+    //    on a GX2 timestamp), then calls GX2DrawDone();
+    //  - WIIU_VideoQuit() calls GX2Shutdown() and, on '+' exits,
+    //    SYSLaunchMenu() plus a blocking ProcUI loop.
+    // CafeOS/ProcUI reclaims the process resources on exit. main() performs
+    // only the clean ProcUI exit handshake after flushing the SD card.
+    bootLog("[UI] skipping SDL_DestroyRenderer/Window/SDL_Quit on Wii U (OS reclaims on exit)");
+#else
     bootLog("[UI] SDL_DestroyRenderer begin");
     if (m_renderer) SDL_DestroyRenderer(m_renderer);
     bootLog("[UI] SDL_DestroyRenderer done");
     bootLog("[UI] SDL_DestroyWindow begin");
     if (m_window) SDL_DestroyWindow(m_window);
     bootLog("[UI] SDL_DestroyWindow done");
-
-    bootLog("[UI] TTF_Quit begin");
-    TTF_Quit();
-    bootLog("[UI] IMG_Quit begin");
-    IMG_Quit();
     bootLog("[UI] SDL_Quit begin");
     SDL_Quit();
     bootLog("[UI] SDL_Quit done");
+#endif
     bootLog("[UI] shutdown complete");
 }
 
@@ -265,6 +276,9 @@ void LoaderThemesUI::run() {
     bootLog("[UI] run loop begin");
     while (m_running) {
         handleEvents();
+        if (!m_running) {
+            bootLog("[UI] run loop exit requested, finishing current frame");
+        }
         render();
         if (!m_firstFrameDone) {
             m_firstFrameDone = true;
@@ -495,7 +509,7 @@ void LoaderThemesUI::handleEvents() {
         if (trig & VPAD_BUTTON_Y) {
             if (!m_showWelcome) switchTab(AppTab::Credits);
         }
-        if (trig & VPAD_BUTTON_PLUS) m_running = false;
+        if (trig & VPAD_BUTTON_PLUS) { bootLog("[UI] + pressed (GamePad), exiting"); m_running = false; }
         if (trig & VPAD_BUTTON_MINUS) m_audio.toggleBgmMute();
 
         // GamePad left analog stick scrolling
@@ -541,7 +555,7 @@ void LoaderThemesUI::handleEvents() {
             if (pt & WPAD_PRO_BUTTON_B)     handleActionB();
             if (pt & WPAD_PRO_BUTTON_X)     handleActionX();
             if (pt & WPAD_PRO_BUTTON_Y)     { if (!m_showWelcome) switchTab(AppTab::Credits); }
-            if (pt & WPAD_PRO_BUTTON_PLUS)  m_running = false;
+            if (pt & WPAD_PRO_BUTTON_PLUS)  { bootLog("[UI] + pressed (Pro), exiting"); m_running = false; }
             if (pt & WPAD_PRO_BUTTON_MINUS) m_audio.toggleBgmMute();
 
             if (SDL_GetTicks() - lastProStickTick >= 150) {
@@ -560,7 +574,7 @@ void LoaderThemesUI::handleEvents() {
             if (ct & WPAD_CLASSIC_BUTTON_B)     handleActionB();
             if (ct & WPAD_CLASSIC_BUTTON_X)     handleActionX();
             if (ct & WPAD_CLASSIC_BUTTON_Y)     { if (!m_showWelcome) switchTab(AppTab::Credits); }
-            if (ct & WPAD_CLASSIC_BUTTON_PLUS)  m_running = false;
+            if (ct & WPAD_CLASSIC_BUTTON_PLUS)  { bootLog("[UI] + pressed (Classic), exiting"); m_running = false; }
             if (ct & WPAD_CLASSIC_BUTTON_MINUS) m_audio.toggleBgmMute();
         } else {
             // Core Wii Remote (with or without Nunchuk / MotionPlus) + IR Sensor Bar Pointer
@@ -594,7 +608,7 @@ void LoaderThemesUI::handleEvents() {
             if (wt & WPAD_BUTTON_B)     handleActionB();
             if (wt & WPAD_BUTTON_1)     handleActionX();
             if (wt & WPAD_BUTTON_2)     { if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 1) % 3)); }
-            if (wt & WPAD_BUTTON_PLUS)  m_running = false;
+            if (wt & WPAD_BUTTON_PLUS)  { bootLog("[UI] + pressed (Wiimote), exiting"); m_running = false; }
             if (wt & WPAD_BUTTON_MINUS) m_audio.toggleBgmMute();
         }
     }
@@ -621,7 +635,7 @@ void LoaderThemesUI::handleEvents() {
                 case 3:  if (!m_showWelcome) switchTab(AppTab::Credits); break;
                 case 4:  if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 2) % 3)); break;
                 case 5:  if (!m_showWelcome) switchTab((AppTab)(((int)m_tab + 1) % 3)); break;
-                case 10: m_running = false; break;
+                case 10: bootLog("[UI] + pressed (SDL joy), exiting"); m_running = false; break;
                 case 12: moveListSelection(-VIS_ROWS); break;
                 case 13: moveListSelection(-1); break;
                 case 14: moveListSelection(VIS_ROWS); break;
@@ -649,6 +663,7 @@ void LoaderThemesUI::handleEvents() {
                     if (!m_showWelcome) switchTab(AppTab::Credits);
                     break;
                 case SDL_CONTROLLER_BUTTON_START:
+                    bootLog("[UI] START pressed (SDL controller), exiting");
                     m_running = false;
                     break;
             }
@@ -661,7 +676,7 @@ void LoaderThemesUI::handleEvents() {
                 case SDLK_RETURN:
                 case SDLK_SPACE:  handleActionA(); break;
                 case SDLK_BACKSPACE: handleActionB(); break;
-                case SDLK_ESCAPE: m_running = false; break;
+                case SDLK_ESCAPE: bootLog("[UI] ESC pressed, exiting"); m_running = false; break;
             }
         } else if (ev.type == SDL_FINGERDOWN) {
 #ifndef __WIIU__
