@@ -5,7 +5,7 @@
 # LoaderThemes
 
 [![Website](https://img.shields.io/badge/Website-fakerdoeslinux.github.io%2Floaderthemes-3b82f6?style=for-the-badge)](https://fakerdoeslinux.github.io/loaderthemes/)
-[![Release](https://img.shields.io/badge/Release-v1.3.0-10b981?style=for-the-badge)](https://github.com/fakerdoeslinux/loaderthemes/releases/tag/v1.3.0)
+[![Release](https://img.shields.io/badge/Release-v1.3.1-10b981?style=for-the-badge)](https://github.com/fakerdoeslinux/loaderthemes/releases/tag/v1.3.1)
 
 <br />
 

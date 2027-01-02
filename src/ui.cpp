@@ -71,6 +71,7 @@ bool LoaderThemesUI::init(ThemeManager* mgr) {
     }
 
     bootLog("[UI] SDL_Init(VIDEO) done");
+#ifndef __WIIU__
     bootLog("[UI] SDL_InitSubSystem(JOYSTICK) begin");
     if (SDL_InitSubSystem(SDL_INIT_JOYSTICK) != 0) {
         bootLog((std::string("[UI] WARN joystick: ") + SDL_GetError()).c_str());
@@ -79,6 +80,9 @@ bool LoaderThemesUI::init(ThemeManager* mgr) {
     if (SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) != 0) {
         bootLog((std::string("[UI] WARN gamecontroller: ") + SDL_GetError()).c_str());
     }
+#else
+    bootLog("[UI] Skipping SDL JOYSTICK/GAMECONTROLLER on Wii U (using direct VPAD+KPAD for 60 FPS)");
+#endif
 
     bootLog("[UI] IMG_Init begin");
     int imgFlags = IMG_Init(IMG_INIT_PNG | IMG_INIT_JPG);
@@ -117,6 +121,7 @@ bool LoaderThemesUI::init(ThemeManager* mgr) {
     SDL_RenderSetLogicalSize(m_renderer, SCREEN_W, SCREEN_H);
     SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
 
+#ifndef __WIIU__
     bootLog("[UI] Opening SDL gamepads begin");
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
         if (!m_pad && SDL_IsGameController(i)) {
@@ -126,6 +131,7 @@ bool LoaderThemesUI::init(ThemeManager* mgr) {
             m_joy = SDL_JoystickOpen(i);
         }
     }
+#endif
 
     const std::string& cr = m_mgr->contentRoot();
     bootLog((std::string("[UI] contentRoot = ") + cr).c_str());
@@ -176,8 +182,8 @@ bool LoaderThemesUI::init(ThemeManager* mgr) {
     bootLog("[UI] Cursor texture done");
 #ifdef __WIIU__
     // Controller setup order matters on CafeOS: KPADInit first, then a
-    // single KPADSetMaxControllers(4) (it was previously called inside the
-    // per-channel loop, once per channel), then enable IR/DPD per channel.
+    // single KPADSetMaxControllers(4). IR/DPD is enabled lazily per channel
+    // only when a Wii Remote (not Pro/Classic) is actually connected.
     bootLog("[UI] KPADInit begin");
     KPADInit();
     bootLog("[UI] KPADInit done");
@@ -185,12 +191,6 @@ bool LoaderThemesUI::init(ThemeManager* mgr) {
     bootLog("[UI] KPADSetMaxControllers(4) done");
     WPADEnableURCC(1);
     bootLog("[UI] WPADEnableURCC done");
-    for (int ch = 0; ch < 4; ++ch) {
-        bootLog((std::string("[UI] KPAD channel setup ch=") + std::to_string(ch)).c_str());
-        KPADEnableDPD((KPADChan)ch);
-        KPADSetPosParam((KPADChan)ch, 0.05f, 0.5f);
-    }
-    bootLog("[UI] KPAD channels done");
 #endif
     m_audioDir = cr + "/audio";
     if (!m_audio.init(m_audioDir)) {
@@ -307,7 +307,6 @@ void LoaderThemesUI::switchTab(AppTab t) {
         m_audio.playSfx(SfxId::Tab);
     }
     m_tab = t;
-    clearThumbCache();
 }
 
 SDL_Texture* LoaderThemesUI::getThumbTexture(const std::string& path) {
@@ -315,7 +314,7 @@ SDL_Texture* LoaderThemesUI::getThumbTexture(const std::string& path) {
     auto it = m_thumbCache.find(path);
     if (it != m_thumbCache.end()) return it->second;
 
-    if (m_thumbOrder.size() >= 48) {
+    if (m_thumbOrder.size() >= 96) {
         std::string oldest = m_thumbOrder.front();
         m_thumbOrder.erase(m_thumbOrder.begin());
         auto oit = m_thumbCache.find(oldest);
@@ -535,12 +534,39 @@ void LoaderThemesUI::handleEvents() {
     }
 
     // Wii U Pro Controller, Wii Remote (Wiimote), & Classic Controller via KPAD
+    // Gate KPADRead with cached WPADProbe state so disconnected channels are
+    // skipped completely and DPD/IR is only enabled on Wii Remotes (keeping 60 FPS).
+    static Uint32 lastProbeTick = 0;
+    static bool chanConnected[4] = { false, false, false, false };
+    static bool chanDpdEnabled[4] = { false, false, false, false };
     static Uint32 lastProStickTick = 0;
+    static KPADStatus kpad;
+
+    Uint32 nowTick = SDL_GetTicks();
+    if (lastProbeTick == 0 || (nowTick - lastProbeTick) >= 250) {
+        lastProbeTick = nowTick;
+        for (int ch = 0; ch < 4; ++ch) {
+            WPADExtensionType ext = WPAD_EXT_CORE;
+            if (WPADProbe((KPADChan)ch, &ext) == WPAD_ERROR_NONE) {
+                chanConnected[ch] = true;
+                bool isWiimote = (ext != WPAD_EXT_PRO_CONTROLLER &&
+                                  ext != WPAD_EXT_CLASSIC &&
+                                  ext != WPAD_EXT_MPLUS_CLASSIC);
+                if (isWiimote && !chanDpdEnabled[ch]) {
+                    KPADEnableDPD((KPADChan)ch);
+                    KPADSetPosParam((KPADChan)ch, 0.05f, 0.5f);
+                    chanDpdEnabled[ch] = true;
+                }
+            } else {
+                chanConnected[ch] = false;
+                chanDpdEnabled[ch] = false;
+            }
+        }
+    }
+
     for (int ch = 0; ch < 4; ++ch) {
-        KPADStatus kpad{};
-        KPADError kerr = KPAD_ERROR_OK;
+        if (!chanConnected[ch]) continue;
         int kread = KPADRead((KPADChan)ch, &kpad, 1);
-        (void)kerr;
         if (kread <= 0 || kpad.error != 0) continue;
 
         if (kpad.extensionType == WPAD_EXT_PRO_CONTROLLER) {
@@ -558,9 +584,11 @@ void LoaderThemesUI::handleEvents() {
             if (pt & WPAD_PRO_BUTTON_PLUS)  { bootLog("[UI] + pressed (Pro), exiting"); m_running = false; }
             if (pt & WPAD_PRO_BUTTON_MINUS) m_audio.toggleBgmMute();
 
-            if (SDL_GetTicks() - lastProStickTick >= 150) {
-                if (kpad.pro.leftStick.y > 0.55f)       { moveListSelection(-1); lastProStickTick = SDL_GetTicks(); }
-                else if (kpad.pro.leftStick.y < -0.55f) { moveListSelection(1);  lastProStickTick = SDL_GetTicks(); }
+            if (nowTick - lastProStickTick >= 150) {
+                if (kpad.pro.leftStick.y > 0.55f)       { moveListSelection(-1); lastProStickTick = nowTick; }
+                else if (kpad.pro.leftStick.y < -0.55f) { moveListSelection(1);  lastProStickTick = nowTick; }
+                else if (kpad.pro.leftStick.x < -0.65f) { moveListSelection(-VIS_ROWS); lastProStickTick = nowTick; }
+                else if (kpad.pro.leftStick.x > 0.65f)  { moveListSelection(VIS_ROWS);  lastProStickTick = nowTick; }
             }
         } else if (kpad.extensionType == WPAD_EXT_CLASSIC || kpad.extensionType == WPAD_EXT_MPLUS_CLASSIC) {
             uint32_t ct = kpad.classic.trigger;
@@ -588,7 +616,7 @@ void LoaderThemesUI::handleEvents() {
                 m_ptrX = m_ptrVisible ? (m_ptrX * 2 + rawX * 3) / 5 : rawX;
                 m_ptrY = m_ptrVisible ? (m_ptrY * 2 + rawY * 3) / 5 : rawY;
                 m_ptrVisible = true;
-                m_ptrLastSeen = SDL_GetTicks();
+                m_ptrLastSeen = nowTick;
             }
 
             uint32_t wt = kpad.trigger;
@@ -597,7 +625,7 @@ void LoaderThemesUI::handleEvents() {
             if (wt & WPAD_BUTTON_LEFT)  moveListSelection(-VIS_ROWS);
             if (wt & WPAD_BUTTON_RIGHT) moveListSelection(VIS_ROWS);
             if (wt & WPAD_BUTTON_A) {
-                if (m_ptrVisible && (SDL_GetTicks() - m_ptrLastSeen < 500)) {
+                if (m_ptrVisible && (nowTick - m_ptrLastSeen < 500)) {
                     if (!handlePointerClick(m_ptrX, m_ptrY)) {
                         handleActionA();
                     }
@@ -614,7 +642,7 @@ void LoaderThemesUI::handleEvents() {
     }
 
     // Hide pointer after 1.5s without sensor bar sight
-    if (m_ptrVisible && (SDL_GetTicks() - m_ptrLastSeen > 1500)) {
+    if (m_ptrVisible && (nowTick - m_ptrLastSeen > 1500)) {
         m_ptrVisible = false;
     }
 #endif
@@ -624,10 +652,8 @@ void LoaderThemesUI::handleEvents() {
         if (ev.type == SDL_QUIT) {
             if (m_running) bootLog("[UI] SDL_QUIT received (HOME/ProcUI exit), leaving run loop");
             m_running = false;
+#ifndef __WIIU__
         } else if (ev.type == SDL_JOYBUTTONDOWN) {
-#ifdef __WIIU__
-            if (ev.jbutton.which == 0) continue;
-#endif
             switch (ev.jbutton.button) {
                 case 0:  handleActionA(); break;
                 case 1:  handleActionB(); break;
@@ -642,9 +668,6 @@ void LoaderThemesUI::handleEvents() {
                 case 15: moveListSelection(1); break;
             }
         } else if (ev.type == SDL_CONTROLLERBUTTONDOWN) {
-#ifdef __WIIU__
-            if (ev.cbutton.which == 0) continue;
-#endif
             switch (ev.cbutton.button) {
                 case SDL_CONTROLLER_BUTTON_DPAD_LEFT:  moveListSelection(-VIS_ROWS); break;
                 case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: moveListSelection(VIS_ROWS); break;
@@ -667,6 +690,7 @@ void LoaderThemesUI::handleEvents() {
                     m_running = false;
                     break;
             }
+#endif
         } else if (ev.type == SDL_KEYDOWN) {
             switch (ev.key.keysym.sym) {
                 case SDLK_LEFT:   moveListSelection(-VIS_ROWS); break;
@@ -728,7 +752,7 @@ void LoaderThemesUI::drawText(TTF_Font* font, const std::string& text, int x, in
             ct.h = surf->h;
             SDL_FreeSurface(surf);
         }
-        if (m_textCache.size() > 360) {
+        if (m_textCache.size() > 1200) {
             for (auto& kv : m_textCache) {
                 if (kv.second.tex) SDL_DestroyTexture(kv.second.tex);
             }
@@ -833,7 +857,7 @@ void LoaderThemesUI::renderTwoPane(const std::vector<ThemeEntry>& list, int& idx
         auto cit = m_thumbCache.find(cur.previewPath);
         if (cit != m_thumbCache.end()) {
             prevTex = cit->second;
-        } else if (SDL_GetTicks() - m_lastScrollTick >= 80) {
+        } else if (SDL_GetTicks() - m_lastScrollTick >= 120) {
             prevTex = getThumbTexture(cur.previewPath);
         }
     }
